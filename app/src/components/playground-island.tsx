@@ -70,6 +70,7 @@ import './playground.css';
 import CompareView from './compare-view';
 import EmoteCarousel, { PREVIEW_EMOTE, useEmoteSprites } from './emote-carousel';
 import OutfitsPanel from './outfits-panel';
+import { DesktopLeftRail, type LeftRailWornItem, type UnreleasedPoolSummary } from './desktop-left-rail';
 import { outfitKey, snapshot, useSavedOutfits, type Outfit } from '../lib/outfits';
 
 const CATALOG = catalogData as FastCatalog;
@@ -635,8 +636,8 @@ export default function PlaygroundIsland() {
       buckets.set(key, list);
     }
     const order = job !== 'All'
-      ? ['classic-equips', 'founder-crate', 'halloween-crate', 'mystery-crate', 'mystery-crate-2', 'mystery-crate-3', 'black-friday-crate', 'cover-10day', 'aurora-crate', 'expired', 'unreleased', 'off-job']
-      : ['founder-crate', 'halloween-crate', 'mystery-crate', 'mystery-crate-2', 'mystery-crate-3', 'black-friday-crate', 'cover-10day', 'aurora-crate', 'classic-equips', 'expired', 'unreleased'];
+      ? ['black-friday-crate', 'mystery-crate-3', 'cover-10day', 'aurora-crate', 'classic-equips', 'mystery-crate-2', 'mystery-crate', 'halloween-crate', 'founder-crate', 'expired', 'unreleased', 'off-job']
+      : ['black-friday-crate', 'mystery-crate-3', 'cover-10day', 'aurora-crate', 'mystery-crate-2', 'mystery-crate', 'halloween-crate', 'founder-crate', 'expired', 'unreleased', 'classic-equips'];
     const groups = order
       .filter((key) => (buckets.get(key)?.length ?? 0) > 0)
       .map((key) => {
@@ -652,7 +653,7 @@ export default function PlaygroundIsland() {
           : key === 'black-friday-crate' ? 'Black Friday Mystery Fashion Crate'
           : key === 'cover-10day' ? '10-Day Covers'
           : key === 'aurora-crate' ? 'Aurora Stamp Shop'
-          : key === 'off-job' ? `Off-job · ${job}` : key === 'expired' ? 'Past rotation' : key === 'unreleased' ? 'Not released yet' : 'Job Equips';
+          : key === 'off-job' ? `Off-job · ${job}` : key === 'expired' ? 'Past NX rotation' : key === 'unreleased' ? 'Unreleased NX · Preview only' : 'Regular Job Equips';
         return { key, label: `${label} · ${rows.length}${dates}`, rows, bannerId };
       });
     return groups;
@@ -1325,6 +1326,99 @@ export default function PlaygroundIsland() {
     ...wornEquipList.filter((e) => e.meta && !wornAttainable(e.meta)).map((e) => ({ type: e.slot, id: e.id!, meta: e.meta! })),
   ].filter(Boolean) as Array<{ type: string; id: number; meta: ResolvedItem }>;
 
+  const unreleasedSummary = useMemo<UnreleasedPoolSummary>(() => {
+    const g = CATALOG.indexes.groups.unreleased;
+    const equipIds = g ? [...g.u, ...g[look.sex]] : [];
+    const thumbs: UnreleasedPoolSummary['thumbs'] = [];
+    for (const id of equipIds) {
+      const m = CATALOG.items[id];
+      if (!m) continue;
+      if (thumbs.length < 4 && ['Hat', 'Overall', 'Cape', 'Cash', 'Shoes'].includes(m.sub)) {
+        thumbs.push({ id, name: m.name, sub: m.sub, sex: m.sex });
+      }
+      if (thumbs.length >= 4) break;
+    }
+    const tryItems = equipIds.flatMap((id) => {
+      const m = CATALOG.items[id];
+      return m ? [{ id, sub: m.sub, sex: m.sex }] : [];
+    });
+    return {
+      total: equipIds.length + unreleasedHairStyles.length + unreleasedFaces.length,
+      hairCount: unreleasedHairStyles.length,
+      faceCount: unreleasedFaces.length,
+      equipCount: equipIds.length,
+      thumbs,
+      tryItems,
+    };
+  }, [look.sex, unreleasedHairStyles, unreleasedFaces]);
+
+  const leftRailWornItems = useMemo<LeftRailWornItem[]>(() => {
+    const classify = (meta: { bannerId?: string; attainable?: boolean; group?: string } | undefined): { statusLabel: string; statusKind: LeftRailWornItem['statusKind'] } => {
+      if (!meta) return { statusLabel: 'Starter', statusKind: 'starter' };
+      if (meta.bannerId === 'unreleased' || meta.group === 'unreleased') return { statusLabel: 'Unreleased · Preview only', statusKind: 'unreleased' };
+      if (meta.group === 'classic-equips') return { statusLabel: 'Regular Job Equip', statusKind: 'classic' };
+      const b = getBanner(CATALOG, meta.bannerId);
+      if (b) {
+        const live = attainableNow(meta.attainable !== false, b, dropNow ?? Date.now());
+        return live
+          ? { statusLabel: b.label, statusKind: 'live' }
+          : { statusLabel: `Past · ${b.label}`, statusKind: 'past' };
+      }
+      return { statusLabel: 'Starter', statusKind: 'starter' };
+    };
+    const rows: LeftRailWornItem[] = [];
+    const hairStyle = getStyle(CATALOG, Math.floor(look.hair / 10));
+    rows.push({
+      slot: 'Hair',
+      slotLabel: 'Hair',
+      id: look.hair,
+      name: hairStyle?.name ?? `Hair #${look.hair}`,
+      img: iconURL(look.hair),
+      ...classify(hairStyle),
+      removable: false,
+    });
+    const faceItem = getItem(CATALOG, look.face);
+    rows.push({
+      slot: 'Face',
+      slotLabel: 'Face',
+      id: look.face,
+      name: faceItem?.name ?? `Face #${look.face}`,
+      img: iconURL(look.face),
+      ...classify(faceItem),
+      removable: false,
+    });
+    for (const e of wornEquipList) {
+      if (e.id == null || !e.meta) continue;
+      rows.push({
+        slot: e.slot,
+        slotLabel: e.slot === 'FaceAcc' ? 'Face Acc' : e.slot === 'EyeDec' ? 'Eye Acc' : e.slot,
+        id: e.id,
+        name: e.meta.name,
+        img: iconURL(e.id),
+        ...classify(e.meta),
+        removable: true,
+        sub: e.meta.sub,
+      });
+    }
+    return rows;
+  }, [look.hair, look.face, wornEquipList, dropNow]);
+
+  const [hoverCard, setHoverCard] = useState<{ id: number; kind: 'item' | 'hair'; top: number; left: number } | null>(null);
+  const handleRailMouseOver = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (typeof window === 'undefined' || !window.matchMedia('(hover: hover) and (min-width: 1180px)').matches) return;
+    const btn = (e.target as HTMLElement | null)?.closest?.('[data-hover-id]') as HTMLElement | null;
+    if (!btn) return;
+    const id = Number(btn.dataset.hoverId);
+    const kind = btn.dataset.hoverKind === 'hair' ? 'hair' : 'item';
+    if (!id) return;
+    const railRect = railRef.current?.getBoundingClientRect();
+    const btnRect = btn.getBoundingClientRect();
+    const left = Math.max(12, (railRect ? railRect.left : btnRect.left) - 278);
+    const top = Math.min(window.innerHeight - 280, Math.max(16, btnRect.top - 12));
+    setHoverCard((prev) => (prev && prev.id === id && prev.kind === kind && Math.abs(prev.top - top) < 4 ? prev : { id, kind, top, left }));
+  }, []);
+  const handleRailMouseLeave = useCallback(() => setHoverCard(null), []);
+
   // Side rail order: head to feet. Hair and Face are single merged sections —
   // the drawer breaks each into Mystery / Signature / Starter / Past groups.
   const railSlots = useMemo(() => {
@@ -1371,19 +1465,37 @@ export default function PlaygroundIsland() {
     const result: Record<string, CatRow[]> = {};
     const crateGroup = CRATE_CHIPS.find((c) => c.bannerId === crateFilter)?.group;
     for (const slot of railSlots) {
-      if (crateGroup && (slot.id === 'Hair' || slot.id === 'Face')) {
-        result[slot.id] = [];
+      if (crateFilter === 'unreleased') {
+        if (slot.id === 'Hair') {
+          result[slot.id] = sortRows(unreleasedHairStyles.map((id) => ({ type: 'hair' as const, id })));
+        } else if (slot.id === 'Face') {
+          result[slot.id] = sortRows(unreleasedFaces.map((id) => ({ type: 'item' as const, id })));
+        } else {
+          const ids = equipSections.find((s) => s.id === slot.id)?.ids ?? [];
+          result[slot.id] = sortRows(ids.filter((id) => CATALOG.items[id]?.bannerId === 'unreleased').map((id) => ({ type: 'item' as const, id })));
+        }
+      } else if (crateFilter) {
+        if (slot.id === 'Hair') {
+          const allHairs = [...mysteryHairs, ...signatureHairs, ...starterHairStyles, ...pastHairStyles];
+          result[slot.id] = sortRows(allHairs.filter((id) => CATALOG.styles[id]?.bannerId === crateFilter).map((id) => ({ type: 'hair' as const, id })));
+        } else if (slot.id === 'Face') {
+          const allFaces = [...mysteryFaces, ...signatureFaces, ...starterFaces, ...pastFaces];
+          result[slot.id] = sortRows(allFaces.filter((id) => CATALOG.items[id]?.bannerId === crateFilter).map((id) => ({ type: 'item' as const, id })));
+        } else {
+          const ids = equipSections.find((s) => s.id === slot.id)?.ids ?? [];
+          result[slot.id] = sortRows(ids.filter((id) => crateGroup ? CATALOG.items[id]?.group === crateGroup : CATALOG.items[id]?.bannerId === crateFilter).map((id) => ({ type: 'item' as const, id })));
+        }
       } else if (slot.id === 'Hair') {
         result[slot.id] = sortRows([...mysteryHairs, ...signatureHairs, ...starterHairStyles, ...pastHairStyles].map((id) => ({ type: 'hair' as const, id })));
       } else if (slot.id === 'Face') {
         result[slot.id] = sortRows([...mysteryFaces, ...signatureFaces, ...starterFaces, ...pastFaces].map((id) => ({ type: 'item' as const, id })));
       } else {
         const ids = equipSections.find((s) => s.id === slot.id)?.ids ?? [];
-        result[slot.id] = sortRows(ids.filter((id) => crateGroup ? CATALOG.items[id]?.group === crateGroup : CATALOG.items[id]?.bannerId !== 'unreleased').map((id) => ({ type: 'item' as const, id })));
+        result[slot.id] = sortRows(ids.filter((id) => CATALOG.items[id]?.bannerId !== 'unreleased').map((id) => ({ type: 'item' as const, id })));
       }
     }
     return result;
-  }, [railSlots, mysteryHairs, signatureHairs, starterHairStyles, pastHairStyles, mysteryFaces, signatureFaces, starterFaces, pastFaces, equipSections, job, look.sex, crateFilter, dropNow]);
+  }, [railSlots, mysteryHairs, signatureHairs, starterHairStyles, pastHairStyles, unreleasedHairStyles, mysteryFaces, signatureFaces, starterFaces, pastFaces, unreleasedFaces, equipSections, job, look.sex, crateFilter, dropNow]);
 
 
   // Play mode: a pad drives the preview with a pose override (see play-controller).
@@ -1523,12 +1635,36 @@ export default function PlaygroundIsland() {
           </button>
         )];
       })}
+      {crateFilter && !CRATE_CHIPS.some((c) => c.bannerId === crateFilter) && (
+        <button
+          type="button"
+          className={'crate-chip on' + (crateFilter === 'unreleased' ? ' unreleased' : '')}
+          aria-pressed="true"
+          onClick={() => setCrateFilter(null)}
+          title="Clear banner filter"
+        >
+          {crateFilter === 'unreleased'
+            ? '🔮 Unreleased NX · Preview only ×'
+            : `${bannerCards.find((c) => c.id === crateFilter)?.label ?? CATALOG.banners[crateFilter]?.label ?? crateFilter} ×`}
+        </button>
+      )}
       {crateFilter && (
         <button
           type="button"
           className="crate-chip crate-shuffle"
-          title="Wear a random coordinated outfit from this crate"
+          title="Wear a random coordinated outfit from this banner"
           onClick={() => {
+            const card = bannerCards.find((c) => c.id === crateFilter);
+            if (card && card.items.length > 0) {
+              saveUndo();
+              tryOnCrate(card.items);
+              return;
+            }
+            if (crateFilter === 'unreleased' && unreleasedSummary.tryItems.length > 0) {
+              saveUndo();
+              tryOnCrate(unreleasedSummary.tryItems);
+              return;
+            }
             const group = CRATE_CHIPS.find((c) => c.bannerId === crateFilter)?.group;
             if (!group) return;
             saveUndo();
@@ -1566,6 +1702,32 @@ export default function PlaygroundIsland() {
 
   return (
     <div ref={rootRef} className={'mf' + (controller ? ' playing' : '')}>
+      <DesktopLeftRail
+        bannerCards={bannerCards}
+        unreleased={unreleasedSummary}
+        activeBannerId={crateFilter}
+        hairCol={look.hairCol}
+        wornItems={leftRailWornItems}
+        onSelectBanner={(bannerId) => {
+          setCrateFilter(bannerId);
+          setCatSec(null);
+          setViewTab('slots');
+        }}
+        onTrySet={(bannerId, items) => {
+          saveUndo();
+          setCrateFilter(bannerId);
+          setCatSec(null);
+          setViewTab('slots');
+          tryOnCrate(items);
+        }}
+        onWearItem={(id, sub, isHair) => {
+          wearItemById(id, isHair ? 'Hair' : sub);
+        }}
+        onRemoveEquip={(id, sub) => {
+          wearItemById(id, sub);
+        }}
+        onGoHome={goHome}
+      />
       <div id="stage" className={[comparing && 'comparing', dyeOpen && 'dyeing'].filter(Boolean).join(' ') || undefined}>
         <div id="controls">
           <button id="avatar" onClick={() => setSettingsOpen(v => !v)} aria-label="Edit character" aria-expanded={settingsOpen} aria-controls="settings"><canvas ref={avatarRef} width={AVATAR_PX} height={AVATAR_PX} aria-hidden="true" /></button>
@@ -1746,7 +1908,7 @@ export default function PlaygroundIsland() {
         </div>
     )}
 
-    <div id="rail" ref={railRef}>
+    <div id="rail" ref={railRef} onMouseOver={handleRailMouseOver} onMouseLeave={handleRailMouseLeave}>
       <div id="rail-grip" aria-hidden="true"><span /><small>Drag down to play</small></div>
       {dyeOpen && (
         <DyeStation
@@ -1944,6 +2106,8 @@ export default function PlaygroundIsland() {
                               <Tile
                                 key={row.id}
                                 mini
+                                hoverId={row.id}
+                                hoverKind="hair"
                                 on={Math.floor(look.hair / 10) === row.id}
                                 img={iconURL(row.id * 10 + look.hairCol)}
                                 label={meta.name}
@@ -1964,6 +2128,8 @@ export default function PlaygroundIsland() {
                             <Tile
                               key={row.id}
                               mini
+                              hoverId={row.id}
+                              hoverKind="item"
                               on={worn}
                               img={iconURL(faceId)}
                               label={item.name}
@@ -2187,6 +2353,8 @@ export default function PlaygroundIsland() {
                       return (
                         <Tile
                           key={item.id}
+                          hoverId={item.id}
+                          hoverKind={isHair ? 'hair' : 'item'}
                           on={worn}
                           img={img}
                           label={item.name}
@@ -2294,6 +2462,8 @@ export default function PlaygroundIsland() {
                           return (
                             <Tile
                               key={row.id}
+                              hoverId={row.id}
+                              hoverKind="hair"
                               on={Math.floor(look.hair / 10) === row.id}
                               img={iconURL(row.id * 10 + look.hairCol)}
                               label={styleMeta.name}
@@ -2319,6 +2489,8 @@ export default function PlaygroundIsland() {
                         return (
                           <Tile
                             key={row.id}
+                            hoverId={row.id}
+                            hoverKind="item"
                             on={worn}
                             img={iconURL(faceId)}
                             label={item.name}
@@ -2367,6 +2539,8 @@ export default function PlaygroundIsland() {
                         return (
                           <Tile
                             key={row.id}
+                            hoverId={row.id}
+                            hoverKind="item"
                             on={worn}
                             img={iconURL(row.id)}
                             label={item.name}
@@ -2402,6 +2576,8 @@ export default function PlaygroundIsland() {
                   return (
                     <Tile
                       key={row.id}
+                      hoverId={row.id}
+                      hoverKind="item"
                       on={worn}
                       img={iconURL(faceId)}
                       label={item.name}
@@ -2450,6 +2626,63 @@ export default function PlaygroundIsland() {
           </section>
         </div>
       )}
+      {hoverCard && (() => {
+        const isHair = hoverCard.kind === 'hair';
+        const styleMeta = isHair ? getStyle(CATALOG, hoverCard.id) : undefined;
+        const itemMeta = !isHair ? getItem(CATALOG, hoverCard.id) : undefined;
+        const meta = styleMeta ?? itemMeta;
+        if (!meta) return null;
+        const banner = getBanner(CATALOG, meta.bannerId);
+        const isUnreleased = meta.bannerId === 'unreleased' || (!isHair && itemMeta?.group === 'unreleased');
+        const isClassic = !isHair && itemMeta?.group === 'classic-equips';
+        const live = banner ? attainableNow(meta.attainable !== false, banner, dropNow ?? Date.now()) : meta.attainable !== false;
+        const drop = banner ? dropInfo(banner, dropNow ?? Date.now()) : null;
+        const statusKind = isUnreleased ? 'unreleased' : isClassic ? 'classic' : drop?.state === 'upcoming' ? 'upcoming' : live ? (drop?.endingSoon ? 'urgent' : 'live') : 'past';
+        const statusLabel = isUnreleased
+          ? 'UNRELEASED · Not in Cash Shop yet'
+          : isClassic
+            ? 'Regular Job Equip'
+            : drop?.state === 'upcoming'
+              ? `Coming up · starts ${banner?.start ? shortDate(banner.start) : 'soon'}`
+              : live
+                ? (drop?.endingSoon && drop.endsInMs != null ? `Live · ends in ${Math.max(1, Math.ceil(drop.endsInMs / 86_400_000))}d` : 'Live now')
+                : 'Past NX rotation';
+        const img = isHair
+          ? iconURL(hoverCard.id * 10 + look.hairCol)
+          : itemMeta?.sub === 'Face'
+            ? iconURL(faceVariantId(itemMeta.sex === 'f' || hoverCard.id >= 21000 ? 'f' : 'm', faceStyleId(hoverCard.id), faceColorIndex(look.face)))
+            : iconURL(hoverCard.id);
+        const slotLabel = isHair ? 'Hair' : itemMeta?.sub ?? 'Equip';
+        const genderLabel = meta.sex === 'm' ? 'Male' : meta.sex === 'f' ? 'Female' : 'Unisex';
+        const windowText = isUnreleased
+          ? 'Not scheduled yet'
+          : banner?.start && banner?.end
+            ? `${shortDate(banner.start)} – ${shortDate(banner.end)}`
+            : banner?.start
+              ? `${shortDate(banner.start)} – ongoing`
+              : isClassic ? 'In-game drop / shop' : 'Always available';
+        return (
+          <div id="item-hover-popover" className={'ihp ' + statusKind} style={{ top: hoverCard.top, left: hoverCard.left }} role="tooltip">
+            <div className="ihp-preview">
+              <img src={img} alt="" onError={(e) => { const next = iconFallbackURL(e.currentTarget.src); if (next) e.currentTarget.src = next; }} />
+            </div>
+            <div className="ihp-status-row">
+              <span className={'ihp-status ' + statusKind}>{statusLabel}</span>
+            </div>
+            <div className="ihp-title">{meta.name}</div>
+            <div className="ihp-sub">{slotLabel} · {genderLabel}</div>
+            <dl className="ihp-facts">
+              <dt>Source</dt><dd>{isUnreleased ? 'Client files (preview)' : banner?.label ?? (isClassic ? 'Classic Job Equip' : 'Starter')}</dd>
+              <dt>Window</dt><dd>{windowText}</dd>
+              {meta.rate && <><dt>Drop rate</dt><dd>{meta.rate}</dd></>}
+              {!isHair && itemMeta?.requiredJobs && itemMeta.requiredJobs.length > 0 && (
+                <><dt>Class</dt><dd>{itemMeta.requiredJobs.join(', ')}{itemMeta.requiredLevel ? ` · Lv.${itemMeta.requiredLevel}` : ''}</dd></>
+              )}
+            </dl>
+            <div className="ihp-hint">Click tile to try on</div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
@@ -2520,6 +2753,8 @@ function Tile(props: {
   rateBadge?: string;
   slotTag?: string;
   gender?: 'm' | 'f' | 'u';
+  hoverId?: number;
+  hoverKind?: 'item' | 'hair';
   onClick: () => void;
 }) {
   const jobLabel = props.equipInfo;
@@ -2544,12 +2779,14 @@ function Tile(props: {
       ? (notAttainable ? 'Past rotation' : `Available until ${banner.end}`)
       : notAttainable ? 'Not currently attainable' : banner?.start ? 'Ongoing · no scheduled end' : undefined;
   const countdown = upcoming ? null : isNew ? 'NEW' : formatCountdown(banner, !notAttainable);
-  const hasBadges = Boolean(expiration || showSelect);
+  const hasBadges = Boolean(expiration || showSelect || isUnreleased);
 
   return (
     <button
       type="button"
       aria-pressed={props.on}
+      data-hover-id={props.hoverId}
+      data-hover-kind={props.hoverKind}
       aria-label={
         props.mismatched && props.mismatchJob
           ? `${props.label} (switches class to ${props.mismatchJob})`
@@ -2564,7 +2801,7 @@ function Tile(props: {
               ? `${props.label} · Female`
               : undefined
       }
-      className={'tile' + (props.mini ? ' mini' : '') + (props.on ? ' on' : '') + (notAttainable ? ' not-attainable' : '') + (props.mismatched ? ' mismatch' : '')}
+      className={'tile' + (props.mini ? ' mini' : '') + (props.on ? ' on' : '') + (isUnreleased ? ' unreleased' : '') + (notAttainable ? ' not-attainable' : '') + (props.mismatched ? ' mismatch' : '')}
       onClick={props.onClick}
     >
       <div className="tile-preview">

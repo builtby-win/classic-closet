@@ -316,22 +316,23 @@ export function stanceForWeapon(sub: string | undefined, currentAnim: string): {
   return null;
 }
 
-/** Banner/group sort for equip drawers: sales still on first (by urgency), classic next, lapsed sales last.
- *  Halloween/Mystery crates end Nov 4 → Nov 4 Mystery crate ends Nov 18 → Nov 18 Mystery crate / covers → Aurora stamp ends Jan 13. */
+/** Banner/group sort for equip drawers: live NX first (newest/urgent first),
+ *  past NX rotations next, unreleased NX next, and regular classic job equips last. */
 export const GROUP_RANK: Record<string, number> = {
-  'founder-crate': 0,
-  'halloween-crate': 1,
-  'mystery-crate': 2,
-  'mystery-crate-2': 3,
-  'mystery-crate-3': 4,
-  'black-friday-crate': 4,
-  'cover-10day': 5,
-  'aurora-crate': 6,
-  'style-coupon': 7,
-  'classic-equips': 8,
+  'black-friday-crate': 0,
+  'mystery-crate-3': 1,
+  'cover-10day': 2,
+  'aurora-crate': 3,
+  'style-coupon': 4,
+  'mystery-crate-2': 5,
+  'mystery-crate': 6,
+  'halloween-crate': 7,
+  'founder-crate': 8,
+  'unreleased': 10,
+  'classic-equips': 11,
 };
 
-/** Rank for a lapsed sale: after every live group and classic equips. */
+/** Rank for a lapsed NX sale: after live NX, ahead of unreleased NX and classic job equips. */
 const EXPIRED_RANK = 9;
 
 /** `now` (client clock) demotes items whose sale window has ended; without it the baked order applies. */
@@ -341,7 +342,7 @@ export function bannerRank(item: ItemMeta | HairStyleMeta | undefined, now?: num
   if (now != null && group && group !== 'classic-equips' && group !== 'unreleased'
     && !attainableNow(item.attainable !== false, getBanner(CATALOG, item.bannerId), now)) return EXPIRED_RANK;
   if (group && group in GROUP_RANK) return GROUP_RANK[group]!;
-  return 8;
+  return 11;
 }
 
 /** Short group tag for badges */
