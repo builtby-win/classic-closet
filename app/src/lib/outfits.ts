@@ -18,12 +18,20 @@ export function outfitKey(look: Look): string {
   const items = Object.entries(look.items)
     .filter(([, id]) => id != null)
     .sort(([a], [b]) => (a < b ? -1 : 1));
-  return JSON.stringify([look.sex, look.skin, look.hair, look.face, items]);
+  const wornIds = new Set(items.map(([, id]) => String(id)));
+  const dyes = Object.entries(look.dyes ?? {})
+    .filter(([id, d]) => wornIds.has(id) && (d.tone || d.chroma || d.brightness))
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .map(([id, d]) => [id, d.tone, d.chroma, d.brightness]);
+  return JSON.stringify([look.sex, look.skin, look.hair, look.face, items, look.wield ?? null, dyes]);
 }
 
 /** A detached copy safe to keep: pose and name stripped. */
 export function snapshot(look: Look): Look {
-  return { ...look, name: '', anim: 'stand1', frame: 0, emote: undefined, emoteFrame: undefined, items: { ...look.items } };
+  const dyes = look.dyes
+    ? Object.fromEntries(Object.entries(look.dyes).map(([id, d]) => [id, { ...d }]))
+    : undefined;
+  return { ...look, name: '', anim: 'stand1', frame: 0, emote: undefined, emoteFrame: undefined, items: { ...look.items }, dyes };
 }
 
 function read(): Outfit[] {

@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bakeBaseBodies } from './bake-base-layers';
 import { unreviewedItems } from './lib/sprite-review';
-import { EMOTES, EYE_COLORS, faceVariantId } from '../src/lib/fashion';
+import { EMOTES, EYE_COLORS, faceVariantId, isDefaultOnlyFace } from '../src/lib/fashion';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const catalogPath = join(ROOT, 'src', 'data', 'catalog.json');
@@ -384,7 +384,7 @@ async function main() {
   bakeFaceIcons();
   console.log('--- Baking face emotes ---');
   const emoteFailed: number[] = [];
-  await pool([...faceJobs], 10, async ([id, meta]) => {
+  await pool([...faceJobs].filter(([id]) => !isDefaultOnlyFace(id)), 10, async ([id, meta]) => {
     try {
       await bakeEmotes(id, { ...meta, sub: 'Face' });
     } catch {

@@ -23,7 +23,7 @@ export default function OutfitsPanel({ saved, currentKey, normalize, onWear, onC
     return (
       <div id="outfit-list" className="of-empty">
         <p><b>No saved outfits yet.</b></p>
-        <p>Try things on in the closet. When you land on one you like, tap ☆ under your character to keep it. Then you can compare it with whatever you try next.</p>
+        <p>Try things on in the closet. When you land on one you like, tap <b>Save</b> under your character to keep it. Then you can compare it with whatever you try next.</p>
       </div>
     );
   }

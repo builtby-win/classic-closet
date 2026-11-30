@@ -338,6 +338,139 @@
       "end": null,
       "note": "700–1,200 NX · 10-day duration · available until further notice",
       "post": "https://www.nexon.com/maplestory/news/sale/47857/classic-world-cash-shop-update-nov-18"
+    },
+    {
+      "id": "style-signature",
+      "type": "style-coupon",
+      "label": "Signature Style Coupons",
+      "start": "2026-10-28",
+      "end": null,
+      "note": "Signature Hair 7,500 NX · Signature Face 5,500 NX · 14-day styles · pick your style · ongoing (no end date in Nexon posts; last listed Nov 4)",
+      "post": "https://www.nexon.com/maplestory/news/sale/47031/classic-world-cash-shop-update-nov-4",
+      "signatureHairs": [
+        {
+          "name": "Bowl Cut",
+          "sex": "m",
+          "style": 3019
+        },
+        {
+          "name": "Line Scratch Hair",
+          "sex": "m",
+          "style": 3017
+        },
+        {
+          "name": "Chestnut",
+          "sex": "m",
+          "style": 3024
+        },
+        {
+          "name": "Mohecan Shaggy 'Do",
+          "sex": "m",
+          "style": 3028
+        },
+        {
+          "name": "Medium Cornrows",
+          "sex": "m",
+          "style": 3015
+        },
+        {
+          "name": "Mane",
+          "sex": "m",
+          "style": 3018
+        },
+        {
+          "name": "Bridget",
+          "sex": "f",
+          "style": 3109
+        },
+        {
+          "name": "Jolie",
+          "sex": "f",
+          "style": 3113
+        },
+        {
+          "name": "Holla' Back 'Do",
+          "sex": "f",
+          "style": 3120
+        },
+        {
+          "name": "Veronica",
+          "sex": "f",
+          "style": 3101
+        },
+        {
+          "name": "Rastafari Hair",
+          "sex": "f",
+          "style": 3117
+        },
+        {
+          "name": "Penelope Hair",
+          "sex": "f",
+          "style": 3133
+        }
+      ],
+      "signatureFaces": [
+        {
+          "name": "Smart Aleck",
+          "sex": "m",
+          "id": 20009
+        },
+        {
+          "name": "Cool Guy Gaze",
+          "sex": "m",
+          "id": 20011
+        },
+        {
+          "name": "Insomniac Daze",
+          "sex": "m",
+          "id": 20013
+        },
+        {
+          "name": "Look of Wonder",
+          "sex": "m",
+          "id": 20014
+        },
+        {
+          "name": "Wisdom Glance",
+          "sex": "m",
+          "id": 20010
+        },
+        {
+          "name": "Babyface Pout",
+          "sex": "m",
+          "id": 20006
+        },
+        {
+          "name": "Curious Look",
+          "sex": "f",
+          "id": 21014
+        },
+        {
+          "name": "Hera's Radiance",
+          "sex": "f",
+          "id": 21019
+        },
+        {
+          "name": "Gentle Glow",
+          "sex": "f",
+          "id": 21020
+        },
+        {
+          "name": "Hopeless Gaze",
+          "sex": "f",
+          "id": 21008
+        },
+        {
+          "name": "Wide-eyed Girl",
+          "sex": "f",
+          "id": 21013
+        },
+        {
+          "name": "Babyface Pout",
+          "sex": "f",
+          "id": 21005
+        }
+      ]
     }
   ],
   "past": [

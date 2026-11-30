@@ -1,0 +1,227 @@
+{
+  "savedAt": "2026-11-22T01:38:42.618Z",
+  "picks": [
+    {
+      "name": "Bamboo Sword",
+      "kind": "One-handed Sword",
+      "icon": "https://g.nexonstatic.com/media/l4ifgfjo/bamboo-sword.png",
+      "stats": [
+        "Req Lv: 45",
+        "Req Job: Warrior, Thief",
+        "Req STR: 90",
+        "Req DEX: 40",
+        "Attack Speed: Fast",
+        "Weapon Attack: +60",
+        "Accuracy: +1"
+      ],
+      "evidence": "https://www.nexon.com/maplestory/news/update/48255"
+    },
+    {
+      "name": "Newspaper Sword",
+      "kind": "One-handed Sword",
+      "icon": "https://g.nexonstatic.com/media/fuobzujf/newspaper-sword.png",
+      "stats": [
+        "Req Lv: 30",
+        "Attack Speed: Fast",
+        "Weapon Attack: +47"
+      ],
+      "evidence": "https://www.nexon.com/maplestory/news/update/48255"
+    },
+    {
+      "name": "Beige Umbrella",
+      "kind": "One-handed Sword",
+      "icon": "https://g.nexonstatic.com/media/hclbx1zp/beige-umbrella.png",
+      "stats": [
+        "Req Lv: 45",
+        "Attack Speed: Fast",
+        "Weapon Attack: +59",
+        "Magic Attack: +61"
+      ],
+      "evidence": "https://www.nexon.com/maplestory/news/update/48255"
+    },
+    {
+      "name": "Blue Flowery Tube",
+      "kind": "One-handed Mace",
+      "icon": "https://g.nexonstatic.com/media/ws2cu3c0/blue-flowery-tube.png",
+      "stats": [
+        "Req Lv: 35",
+        "Req STR: 60",
+        "Attack Speed: Fast",
+        "Weapon Attack: +51",
+        "Accuracy: +1"
+      ],
+      "evidence": "https://www.nexon.com/maplestory/news/update/48255"
+    },
+    {
+      "name": "Red Flowery Tube",
+      "kind": "One-handed Mace",
+      "icon": "https://g.nexonstatic.com/media/qsuoll4u/red-flowery-tube.png",
+      "stats": [
+        "Req Lv: 45",
+        "Req STR: 80",
+        "Attack Speed: Fast",
+        "Weapon Attack: +61",
+        "Max HP: +45"
+      ],
+      "evidence": "https://www.nexon.com/maplestory/news/update/48255"
+    },
+    {
+      "name": "Green Paint Brush",
+      "kind": "One-handed Axe",
+      "icon": "https://g.nexonstatic.com/media/4iolw20d/green-paint-brush.png",
+      "stats": [
+        "Req Lv: 45",
+        "Req Job: Warrior, Thief",
+        "Req STR: 90",
+        "Req DEX: 40",
+        "Attack Speed: Fast",
+        "Weapon Attack: +62"
+      ],
+      "evidence": "https://www.nexon.com/maplestory/news/update/48255"
+    },
+    {
+      "name": "Blade of Harmony",
+      "kind": "Two-handed Sword",
+      "icon": "https://g.nexonstatic.com/media/wzrlwl5q/blade-of-harmony.png",
+      "stats": [
+        "Req Lv: 45",
+        "Req Job: Warrior",
+        "Req STR: 95",
+        "Req DEX: 45",
+        "Attack Speed: Average",
+        "Weapon Attack: +68"
+      ],
+      "evidence": "https://www.nexon.com/maplestory/news/update/48255"
+    },
+    {
+      "name": "Lion's Fang",
+      "kind": "Two-handed Sword",
+      "icon": "https://g.nexonstatic.com/media/4gadvs2c/lions-fang.png",
+      "stats": [
+        "Req Lv: 50",
+        "Req Job: Warrior",
+        "Req STR: 105",
+        "Req DEX: 50",
+        "Attack Speed: Average",
+        "Weapon Attack: +73"
+      ],
+      "evidence": "https://www.nexon.com/maplestory/news/update/48255"
+    },
+    {
+      "name": "Bamboo Spear",
+      "kind": "Spear",
+      "icon": "https://g.nexonstatic.com/media/nqbjogto/bamboo-spear.png",
+      "stats": [
+        "Req Lv: 45",
+        "Req STR: 85",
+        "Attack Speed: Average",
+        "Weapon Attack: +64",
+        "Accuracy: +1"
+      ],
+      "evidence": "https://www.nexon.com/maplestory/news/update/48255"
+    },
+    {
+      "name": "Yellow Mop",
+      "kind": "Pole Arm",
+      "icon": "https://g.nexonstatic.com/media/mtgdqsch/yellow-mop.png",
+      "stats": [
+        "Req Lv: 45",
+        "Req Job: Warrior, Bowman, Thief",
+        "Req STR: 85",
+        "Attack Speed: Slow",
+        "Weapon Attack: +67",
+        "Evasion: +1"
+      ],
+      "evidence": "https://www.nexon.com/maplestory/news/update/48255"
+    },
+    {
+      "name": "White Mop",
+      "kind": "Pole Arm",
+      "icon": "https://g.nexonstatic.com/media/wt4jz4zt/white-mop.png",
+      "stats": [
+        "Req Lv: 45",
+        "Req Job: Warrior, Bowman, Thief",
+        "Req STR: 85",
+        "Attack Speed: Slow",
+        "Weapon Attack: +67",
+        "Accuracy: +1"
+      ],
+      "evidence": "https://www.nexon.com/maplestory/news/update/48255"
+    },
+    {
+      "name": "Indigo Mop",
+      "kind": "Pole Arm",
+      "icon": "https://g.nexonstatic.com/media/oagl5cwq/indigo-mop.png",
+      "stats": [
+        "Req Lv: 45",
+        "Req Job: Warrior, Bowman, Thief",
+        "Req STR: 85",
+        "Attack Speed: Slow",
+        "Weapon Attack: +67",
+        "Max MP: +20"
+      ],
+      "evidence": "https://www.nexon.com/maplestory/news/update/48255"
+    },
+    {
+      "name": "Magical Destruction Bow",
+      "kind": "Bow",
+      "icon": "https://g.nexonstatic.com/media/fzllzrxo/magical-destruction-bow.png",
+      "stats": [
+        "Req Lv: 45",
+        "Req Job: Bowman",
+        "Req STR: 45",
+        "Req DEX: 95",
+        "Attack Speed: Average",
+        "Weapon Attack: +65",
+        "Knockback Chance: 20%"
+      ],
+      "evidence": "https://www.nexon.com/maplestory/news/update/48255"
+    },
+    {
+      "name": "Silver Crow",
+      "kind": "Crossbow",
+      "icon": "https://g.nexonstatic.com/media/kjeb4zlp/silver-crow.png",
+      "stats": [
+        "Req Lv: 45",
+        "Req Job: Bowman",
+        "Req STR: 35",
+        "Req DEX: 95",
+        "Attack Speed: Slow",
+        "Weapon Attack: +67",
+        "Knockback Chance: 30%"
+      ],
+      "evidence": "https://www.nexon.com/maplestory/news/update/48255"
+    },
+    {
+      "name": "Sai",
+      "kind": "Dagger",
+      "icon": "https://g.nexonstatic.com/media/onwp5wsy/sai.png",
+      "stats": [
+        "Req Lv: 50",
+        "Req Job: Warrior, Thief",
+        "Req STR: 45",
+        "Req LUK: 100",
+        "Attack Speed: Very Fast",
+        "Weapon Attack: +67"
+      ],
+      "evidence": "https://www.nexon.com/maplestory/news/update/48255"
+    },
+    {
+      "name": "Moon Bunny Hat",
+      "kind": "Hat (PQ reward)",
+      "icon": "https://g.nexonstatic.com/media/hffc3eo5/moonbunny-hat-icon.png",
+      "stats": [
+        "Moon Bunny Rice Cake PQ: Possible Rewards",
+        "Primrose Seed shop: 10 seeds, tradable within world, permanent"
+      ],
+      "evidence": "https://www.nexon.com/maplestory/news/update/48256"
+    },
+    {
+      "name": "Firefly Earrings",
+      "kind": "Earrings",
+      "stats": [],
+      "note": "MeowDB only (item-db/5583, Lv 45). No Nexon post mentions it. No preview available.",
+      "evidence": "https://meowdb.com/msclassic/item-db/5583"
+    }
+  ]
+}

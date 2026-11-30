@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Classic Closet — Desktop 3-Column Mockup</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0a0f;
+    --surface: #141419;
+    --surface-2: #1c1c24;
+    --surface-3: #24242f;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(255, 255, 255, 0.15);
+    --txt: #f5f5f7;
+    --dim: #8e8e93;
+    --accent: #f5a623;
+    --accent-soft: rgba(245, 166, 35, 0.14);
+    --green: #34d399;
+    --green-soft: rgba(52, 211, 153, 0.14);
+    --red: #fb7185;
+    --red-soft: rgba(251, 113, 133, 0.15);
+    --purple: #a78bfa;
+    --purple-soft: rgba(167, 139, 250, 0.15);
+    --blue: #60a5fa;
+    --blue-soft: rgba(96, 165, 250, 0.15);
+    --radius: 16px;
+    --radius-sm: 11px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--txt);
+    font: 400 13.5px/1.4 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  /* ── Prototype switcher bar (just for evaluating the mockup) ── */
+  .proto-bar {
+    height: 40px;
+    background: #0f0f15;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    gap: 12px;
+    font-size: 12px;
+  }
+  .proto-left { display: flex; align-items: center; gap: 10px; color: var(--dim); }
+  .proto-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 650;
+    font-size: 11px;
+  }
+  .proto-controls { display: flex; align-items: center; gap: 8px; }
+  .seg {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .seg button {
+    border: 0;
+    background: transparent;
+    color: var(--dim);
+    font: 600 11.5px/1 inherit;
+    padding: 5px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .seg button:hover { color: var(--txt); }
+  .seg button.active {
+    background: var(--surface-3);
+    color: var(--txt);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.35);
+  }
+
+  /* ── Main Desktop Shell: Left Rail | Center Stage | Right Closet Rail ── */
+  .shell {
+    height: calc(100dvh - 40px);
+    display: grid;
+    grid-template-columns: 310px minmax(360px, 1fr) 396px;
+    transition: grid-template-columns 0.2s ease;
+  }
+  .shell.mode-2col {
+    grid-template-columns: 0px minmax(360px, 1fr) 396px;
+  }
+  .shell.mode-2col .left-rail {
+    opacity: 0;
+    pointer-events: none;
+    border-right: 0;
+    overflow: hidden;
+  }
+
+  /* ── LEFT RAIL: Drops & Coming Up / Wearing ── */
+  .left-rail {
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    transition: opacity 0.18s ease;
+  }
+  .rail-top {
+    padding: 12px 14px 10px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: none;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: -0.02em;
+  }
+  .brand-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #f5a623, #ea580c);
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    box-shadow: 0 2px 8px rgba(245,166,35,0.3);
+  }
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .mode-tabs button {
+    border: 0;
+    background: transparent;
+    color: var(--dim);
+    font: 600 12px/1 inherit;
+    padding: 7px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .mode-tabs button.active {
+    background: var(--surface-3);
+    color: var(--txt);
+  }
+  .count-chip {
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    color: var(--dim);
+  }
+  .mode-tabs button.active .count-chip {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .sub-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 10px 14px 4px;
+    flex: none;
+  }
+  .sub-tab {
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--dim);
+    font: 600 11.5px/1 inherit;
+    padding: 6px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .sub-tab:hover { color: var(--txt); border-color: var(--line-strong); }
+  .sub-tab.active {
+    background: var(--accent-soft);
+    border-color: rgba(245, 166, 35, 0.45);
+    color: var(--accent);
+  }
+
+  .left-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scrollbar-width: thin;
+  }
+
+  /* Banner / Rotation Card */
+  .rot-card {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .rot-card:hover { border-color: var(--line-strong); }
+  .rot-card.selected {
+    border-color: var(--accent);
+    background: linear-gradient(180deg, rgba(245,166,35,0.08), var(--surface-2));
+  }
+  .rot-card.upcoming {
+    border-style: dashed;
+    border-color: rgba(167, 139, 250, 0.35);
+    background: linear-gradient(180deg, rgba(167, 139, 250, 0.06), var(--surface-2));
+  }
+  .rot-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    letter-spacing: 0.01em;
+  }
+  .badge-urgent { background: var(--red-soft); color: var(--red); }
+  .badge-live { background: var(--green-soft); color: var(--green); }
+  .badge-upcoming { background: var(--purple-soft); color: var(--purple); }
+  .badge-season { background: var(--blue-soft); color: var(--blue); }
+  .badge-muted { background: rgba(255,255,255,0.07); color: var(--dim); }
+
+  .rot-dates { font-size: 11px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .rot-title { font-size: 13.5px; font-weight: 650; color: var(--txt); letter-spacing: -0.01em; }
+  .rot-meta { font-size: 11.5px; color: var(--dim); line-height: 1.35; }
+
+  .rot-thumbs {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+  }
+  .rot-thumb {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: border-color 0.12s ease, transform 0.12s ease;
+  }
+  .rot-thumb:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .rot-thumb img { width: 26px; height: 26px; object-fit: contain; image-rendering: pixelated; }
+  .rot-more {
+    font-size: 11px;
+    color: var(--dim);
+    margin-left: 3px;
+    font-weight: 600;
+  }
+
+  .rot-actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .btn-soft {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--txt);
+    font: 600 11.5px/1 inherit;
+    padding: 7px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .btn-soft:hover { border-color: rgba(245,166,35,0.5); color: var(--accent); }
+  .btn-accent {
+    border: 0;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font: 650 11.5px/1 inherit;
+    padding: 7px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .btn-accent:hover { background: var(--accent); color: #161000; }
+
+  /* Wearing list (Left rail alt mode) */
+  .wear-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+  }
+  .wear-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .wear-icon img { width: 28px; height: 28px; object-fit: contain; image-rendering: pixelated; }
+  .wear-info { flex: 1; min-width: 0; }
+  .wear-slot { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dim); font-weight: 700; }
+  .wear-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wear-src { font-size: 10.5px; color: var(--accent); }
+  .wear-rm {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--dim);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+  }
+  .wear-rm:hover { color: var(--red); border-color: rgba(251,113,133,0.4); }
+
+  /* ── CENTER STAGE ── */
+  .stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background:
+      radial-gradient(ellipse 72% 56% at 50% 42%, rgba(245, 166, 35, 0.07) 0%, transparent 70%),
+      linear-gradient(180deg, var(--bg) 0%, #0d0d14 100%);
+    min-width: 0;
+    min-height: 0;
+  }
+  .stage-controls {
+    position: absolute;
+    top: 18px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .stage-controls > * { pointer-events: auto; }
+  .ctrl-group { display: flex; align-items: center; gap: 6px; }
+  .icon-btn {
+    height: 34px;
+    min-width: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(20, 20, 25, 0.85);
+    backdrop-filter: blur(8px);
+    color: var(--txt);
+    font: 600 12px/1 inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: border-color 0.14s ease;
+  }
+  .icon-btn:hover { border-color: rgba(245,166,35,0.5); }
+
+  .char-wrap {
+    position: relative;
+    width: 280px;
+    height: 280px;
+    display: grid;
+    place-items: center;
+  }
+  .char-glow {
+    position: absolute;
+    inset: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(134, 148, 171, 0.28) 0%, rgba(77, 85, 104, 0.14) 45%, transparent 72%);
+    pointer-events: none;
+  }
+  .char-img {
+    position: relative;
+    z-index: 1;
+    width: 190px;
+    height: 190px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 12px 26px rgba(0,0,0,0.65));
+    transition: opacity 0.15s ease;
+  }
+  .name-row {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 2;
+  }
+  .name-tag {
+    background: rgba(20, 20, 25, 0.9);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 4px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--txt);
+  }
+  .save-pill {
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font: 650 12px/1 inherit;
+    cursor: pointer;
+  }
+  .toast {
+    margin-top: 12px;
+    min-height: 30px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    font-size: 11.5px;
+    color: var(--dim);
+    opacity: 0;
+    transform: translateY(4px);
+    transition: all 0.2s ease;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast strong { color: var(--txt); }
+
+  .stage-bottom {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .recents {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .recent-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .recent-btn.worn { border-color: var(--accent); background: var(--accent-soft); }
+  .recent-btn img { width: 26px; height: 26px; object-fit: contain; image-rendering: pixelated; }
+
+  /* ── RIGHT RAIL: Closet & Catalog Browser ── */
+  .right-rail {
+    background: var(--surface);
+    border-left: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+  .right-head {
+    padding: 12px 14px 10px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    flex: none;
+  }
+  .search-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .search-box {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0 11px;
+    height: 36px;
+  }
+  .search-box input {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: var(--txt);
+    font: inherit;
+    outline: none;
+  }
+  .filter-banner-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 9px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(245,166,35,0.35);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .filter-banner-pill button {
+    border: 0;
+    background: rgba(0,0,0,0.25);
+    color: var(--accent);
+    border-radius: 6px;
+    padding: 2px 7px;
+    font: 650 11px/1.2 inherit;
+    cursor: pointer;
+  }
+  .slot-pills {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .slot-pills::-webkit-scrollbar { display: none; }
+  .slot-pill {
+    flex: none;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--dim);
+    font: 600 11.5px/1 inherit;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .slot-pill:hover { color: var(--txt); }
+  .slot-pill.active {
+    background: var(--txt);
+    color: #0a0a0f;
+    border-color: var(--txt);
+  }
+
+  .catalog-grid {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 14px 24px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: start;
+    gap: 8px;
+    scrollbar-width: thin;
+  }
+  .item-tile {
+    position: relative;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 7px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.14s ease, transform 0.12s ease, background 0.14s ease;
+  }
+  .item-tile:hover {
+    border-color: rgba(245,166,35,0.55);
+    background: var(--surface-3);
+    transform: translateY(-1px);
+  }
+  .item-tile.worn {
+    border-color: var(--accent);
+    background: linear-gradient(180deg, rgba(245,166,35,0.12), var(--surface-2));
+    box-shadow: 0 0 0 1px var(--accent) inset;
+  }
+  .item-tile.unreleased { border-style: dashed; }
+  .tile-img {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+  }
+  .tile-img img {
+    max-width: 38px;
+    max-height: 38px;
+    object-fit: contain;
+    image-rendering: pixelated;
+  }
+  .tile-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--txt);
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 27px;
+  }
+  .tile-badge {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ── Desktop-Only Hover Popover (inspired by MSClassicFashion) ── */
+  .hover-popover {
+    position: fixed;
+    z-index: 50;
+    width: 268px;
+    background: #181820;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.7);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(6px);
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+  .hover-popover.show { opacity: 1; transform: translateX(0); }
+  .pop-preview {
+    height: 88px;
+    border-radius: 10px;
+    background: radial-gradient(circle, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    display: grid;
+    place-items: center;
+    margin-bottom: 10px;
+  }
+  .pop-preview img { width: 54px; height: 54px; object-fit: contain; image-rendering: pixelated; }
+  .pop-title { font-size: 13.5px; font-weight: 700; color: var(--txt); }
+  .pop-sub { font-size: 11.5px; color: var(--dim); margin-bottom: 10px; }
+  .pop-facts {
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 5px 12px;
+    font-size: 11.5px;
+  }
+  .pop-facts dt { color: var(--dim); }
+  .pop-facts dd { color: var(--txt); font-weight: 550; text-align: right; }
+  .pop-hint {
+    margin-top: 9px;
+    padding-top: 7px;
+    border-top: 1px solid var(--line);
+    font-size: 11px;
+    color: var(--accent);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .section-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--dim);
+    margin: 4px 2px 0;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top prototype evaluation bar -->
+  <div class="proto-bar">
+    <div class="proto-left">
+      <span class="proto-pill">DESKTOP MOCKUP</span>
+      <span>Hover any item on the right for the acquisition popover · Click banners on the left to filter or try sets</span>
+    </div>
+    <div class="proto-controls">
+      <div class="seg" role="group" aria-label="Layout comparison">
+        <button id="btn-3col" class="active" onclick="setLayout('3col')">Proposed 3-Col</button>
+        <button id="btn-2col" onclick="setLayout('2col')">Current 2-Col</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main 3-Column Shell -->
+  <div id="shell" class="shell">
+
+    <!-- LEFT RAIL: Live & Coming Up / Wearing -->
+    <aside class="left-rail">
+      <div class="rail-top">
+        <div class="brand-row">
+          <div class="brand">
+            <span class="brand-dot">🍁</span>
+            <span>Classic Closet</span>
+          </div>
+          <span style="font-size:11px;color:var(--dim)">Nov 29, 2026</span>
+        </div>
+        <div class="mode-tabs">
+          <button id="left-tab-drops" class="active" onclick="setLeftMode('drops')">
+            Drops &amp; Coming Up <span class="count-chip">4</span>
+          </button>
+          <button id="left-tab-wearing" onclick="setLeftMode('wearing')">
+            Wearing <span id="wearing-count" class="count-chip">5</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="drops-subtabs" class="sub-tabs">
+        <button class="sub-tab active" data-sub="live" onclick="setDropTab('live')">Live Now</button>
+        <button class="sub-tab" data-sub="upcoming" onclick="setDropTab('upcoming')">Coming Up</button>
+        <button class="sub-tab" data-sub="past" onclick="setDropTab('past')">Past</button>
+      </div>
+
+      <div id="left-content" class="left-scroll"></div>
+    </aside>
+
+    <!-- CENTER STAGE -->
+    <main class="stage">
+      <div class="stage-controls">
+        <div class="ctrl-group">
+          <button class="icon-btn" title="Switch gender" onclick="toggleGender()" id="gender-btn">♀ Female</button>
+          <button class="icon-btn" title="Settings">⚙ Look</button>
+        </div>
+        <div class="ctrl-group">
+          <button class="icon-btn" title="Play mode">🎮 Play</button>
+          <button class="icon-btn" title="Share link">↗ Share</button>
+        </div>
+      </div>
+
+      <div class="char-wrap">
+        <div class="char-glow"></div>
+        <img id="char-img" class="char-img" alt="Character preview" />
+      </div>
+
+      <div class="name-row">
+        <span class="name-tag">ClassicMaple</span>
+        <button class="save-pill">★ Saved</button>
+      </div>
+
+      <div id="toast" class="toast"></div>
+
+      <div class="stage-bottom">
+        <div class="recents" id="recents-bar"></div>
+        <button class="icon-btn" style="border-radius:999px">⇄ Compare</button>
+      </div>
+    </main>
+
+    <!-- RIGHT RAIL: Catalog Browser -->
+    <aside class="right-rail">
+      <div class="right-head">
+        <div class="search-row">
+          <div class="search-box">
+            <span style="color:var(--dim)">⌕</span>
+            <input id="search-input" type="text" placeholder="Search 2,082 items, banners, sets…" oninput="renderCatalog()" />
+          </div>
+        </div>
+        <div id="active-banner-pill" class="filter-banner-pill" style="display:none">
+          <span id="active-banner-label"></span>
+          <button onclick="clearBannerFilter()">Clear ×</button>
+        </div>
+        <div class="slot-pills" id="slot-pills"></div>
+      </div>
+      <div id="catalog-grid" class="catalog-grid"></div>
+    </aside>
+
+  </div>
+
+  <!-- Floating Desktop Hover Popover -->
+  <div id="hover-popover" class="hover-popover"></div>
+
+<script>
+const iconUrl = (id) => `https://maplestory.io/api/GMS/270/item/${id}/icon`;
+
+const BANNERS = [
+  {
+    id: 'black-friday-crate-nov25',
+    tab: 'live',
+    label: 'Black Friday Mystery Crate',
+    badge: 'Ends in 3d',
+    badgeClass: 'badge-urgent',
+    dates: 'Nov 25 – Dec 2',
+    meta: '4,900 NX · 11× 49,000 NX · 50 items',
+    thumbs: [1001090, 1051185, 1102503, 1702024],
+    trySet: { Hat: 1001090, Overall: 1051185, Cape: 1102503, Shoes: 1071032, Weapon: 1702024 }
+  },
+  {
+    id: 'mystery-crate-nov18',
+    tab: 'live',
+    label: 'Mystery Fashion Crate',
+    badge: 'Ends in 3d',
+    badgeClass: 'badge-urgent',
+    dates: 'Nov 18 – Dec 2',
+    meta: '3,500 NX · 11× 35,000 NX · 53 items',
+    thumbs: [1001083, 1051175, 1102074, 1702149],
+    trySet: { Hat: 1001083, Overall: 1051175, Cape: 1102074, Shoes: 1071181, Weapon: 1702149 }
+  },
+  {
+    id: 'style-nov25',
+    tab: 'live',
+    label: 'Mystery Style Coupons · P4',
+    badge: 'Live · 10d left',
+    badgeClass: 'badge-live',
+    dates: 'Nov 25 – Dec 9',
+    meta: 'Hair 5,500 NX · Face 3,500 NX · 23 styles',
+    thumbs: [31110, 31360, 30440, 30460],
+    trySet: { Hair: 31110 }
+  },
+  {
+    id: 'aurora-s1',
+    tab: 'live',
+    label: 'Aurora Stamp Shop S1',
+    badge: 'Season 1',
+    badgeClass: 'badge-season',
+    dates: 'Oct 6 – Jan 13',
+    meta: 'Stamp exchange · 29 exclusive items',
+    thumbs: [1003998, 1051372, 1072876, 1702405],
+    trySet: { Hat: 1003998, Overall: 1051372, Shoes: 1072876, Weapon: 1702405 }
+  },
+  {
+    id: 'next-rotation-dec2',
+    tab: 'upcoming',
+    label: 'Next Crate Rotation',
+    badge: 'Starts Dec 2',
+    badgeClass: 'badge-upcoming',
+    dates: 'Dec 2, 08:00 UTC',
+    meta: 'Replaces Black Friday & Nov 18 Crates. Preview datamined pool below.',
+    thumbs: [1007000, 1077001, 1107000, 1702000],
+    filterTarget: 'unreleased'
+  },
+  {
+    id: 'unreleased',
+    tab: 'upcoming',
+    label: 'Unreleased WZ Pool',
+    badge: '595 items',
+    badgeClass: 'badge-upcoming',
+    dates: 'Not released yet',
+    meta: 'Items already in client files — try them on before they hit Cash Shop.',
+    thumbs: [1007000, 1077003, 1107002, 1702000],
+    trySet: { Hat: 1007000, Cape: 1107002, Shoes: 1077003, Weapon: 1702000 }
+  },
+  {
+    id: 'frieren-teaser',
+    tab: 'upcoming',
+    label: 'Frieren Collab (To Import)',
+    badge: 'Missing · 43 items',
+    badgeClass: 'badge-upcoming',
+    dates: 'On MSClassicFashion',
+    meta: '8 collab faces + Frieren, Fern, Stark, Himmel, Übel & Aura outfits.',
+    thumbs: [1001083, 1051211, 1702405],
+    filterTarget: 'unreleased'
+  },
+  {
+    id: 'halloween-crate-oct26',
+    tab: 'past',
+    label: 'Halloween Mystery Crate',
+    badge: 'Ended Nov 4',
+    badgeClass: 'badge-muted',
+    dates: 'Oct 28 – Nov 4',
+    meta: '52 items · Retired rotation',
+    thumbs: [1002477, 1051253, 1102373]
+  },
+  {
+    id: 'founder-crate-oct26',
+    tab: 'past',
+    label: "Founder's Mystery Crate",
+    badge: 'Ended Oct 28',
+    badgeClass: 'badge-muted',
+    dates: 'Oct 6 – Oct 28',
+    meta: '51 items · Founder access exclusive',
+    thumbs: [1002449, 1051099, 1102148]
+  }
+];
+
+const ITEMS = [
+  // Black Friday Crate
+  { id: 1001090, name: 'Fluffy Cat Hood', slot: 'Hat', banner: 'black-friday-crate-nov25', bannerLabel: 'Black Friday Crate', dates: 'Nov 25 – Dec 2', rate: '2.50%', badge: '3d left', badgeClass: 'badge-urgent', dyeable: true },
+  { id: 1001061, name: 'Elizabeth Hat', slot: 'Hat', banner: 'black-friday-crate-nov25', bannerLabel: 'Black Friday Crate', dates: 'Nov 25 – Dec 2', rate: '2.00%', badge: '3d left', badgeClass: 'badge-urgent', dyeable: false },
+  { id: 1002477, name: 'Slime Hair Pin', slot: 'Hat', banner: 'black-friday-crate-nov25', bannerLabel: 'Black Friday Crate', dates: 'Nov 25 – Dec 2', rate: '2.00%', badge: '3d left', badgeClass: 'badge-urgent', dyeable: true },
+  { id: 1051185, name: 'Maid Dress', slot: 'Overall', banner: 'black-friday-crate-nov25', bannerLabel: 'Black Friday Crate', dates: 'Nov 25 – Dec 2', rate: '2.00%', badge: '3d left', badgeClass: 'badge-urgent', dyeable: true },
+  { id: 1051211, name: 'Elizabeth Dress', slot: 'Overall', banner: 'black-friday-crate-nov25', bannerLabel: 'Black Friday Crate', dates: 'Nov 25 – Dec 2', rate: '2.00%', badge: '3d left', badgeClass: 'badge-urgent', dyeable: false },
+  { id: 1102503, name: 'Cat Lolita Cape', slot: 'Cape', banner: 'black-friday-crate-nov25', bannerLabel: 'Black Friday Crate', dates: 'Nov 25 – Dec 2', rate: '2.00%', badge: '3d left', badgeClass: 'badge-urgent', dyeable: true },
+  { id: 1102956, name: 'Dark Musician Scarf', slot: 'Cape', banner: 'black-friday-crate-nov25', bannerLabel: 'Black Friday Crate', dates: 'Nov 25 – Dec 2', rate: '1.00%', badge: '3d left', badgeClass: 'badge-urgent', dyeable: false },
+  { id: 1071032, name: 'Red Ribbon Shoes', slot: 'Shoes', banner: 'black-friday-crate-nov25', bannerLabel: 'Black Friday Crate', dates: 'Nov 25 – Dec 2', rate: '3.00%', badge: '3d left', badgeClass: 'badge-urgent', dyeable: true },
+  { id: 1702024, name: 'Blazing Sword', slot: 'Weapon', banner: 'black-friday-crate-nov25', bannerLabel: 'Black Friday Crate', dates: 'Nov 25 – Dec 2', rate: '1.00%', badge: '3d left', badgeClass: 'badge-urgent', dyeable: false },
+
+  // Mystery Crate Nov 18
+  { id: 1001083, name: 'Angelic Ribbon', slot: 'Hat', banner: 'mystery-crate-nov18', bannerLabel: 'Mystery Crate (Nov 18)', dates: 'Nov 18 – Dec 2', rate: '1.50%', badge: '3d left', badgeClass: 'badge-urgent', dyeable: true },
+  { id: 1001055, name: 'Strawberry Milk Bonnet', slot: 'Hat', banner: 'mystery-crate-nov18', bannerLabel: 'Mystery Crate (Nov 18)', dates: 'Nov 18 – Dec 2', rate: '2.00%', badge: '3d left', badgeClass: 'badge-urgent', dyeable: true },
+  { id: 1051175, name: 'Strawberry Milk Dress', slot: 'Overall', banner: 'mystery-crate-nov18', bannerLabel: 'Mystery Crate (Nov 18)', dates: 'Nov 18 – Dec 2', rate: '2.00%', badge: '3d left', badgeClass: 'badge-urgent', dyeable: true },
+  { id: 1102074, name: 'Dragonfly Wings', slot: 'Cape', banner: 'mystery-crate-nov18', bannerLabel: 'Mystery Crate (Nov 18)', dates: 'Nov 18 – Dec 2', rate: '1.00%', badge: '3d left', badgeClass: 'badge-urgent', dyeable: false },
+  { id: 1071181, name: 'Strawberry Shoes', slot: 'Shoes', banner: 'mystery-crate-nov18', bannerLabel: 'Mystery Crate (Nov 18)', dates: 'Nov 18 – Dec 2', rate: '2.00%', badge: '3d left', badgeClass: 'badge-urgent', dyeable: false },
+  { id: 1702149, name: 'Tania Sword', slot: 'Weapon', banner: 'mystery-crate-nov18', bannerLabel: 'Mystery Crate (Nov 18)', dates: 'Nov 18 – Dec 2', rate: '1.00%', badge: '3d left', badgeClass: 'badge-urgent', dyeable: false },
+
+  // Style Nov 25
+  { id: 31110, name: 'Monica Hair', slot: 'Hair', banner: 'style-nov25', bannerLabel: 'Mystery Style P4', dates: 'Nov 25 – Dec 9', rate: '16.67%', badge: 'Period 4', badgeClass: 'badge-live', dyeable: true },
+  { id: 31360, name: 'Swooshy Ponytail', slot: 'Hair', banner: 'style-nov25', bannerLabel: 'Mystery Style P4', dates: 'Nov 25 – Dec 9', rate: '16.67%', badge: 'Period 4', badgeClass: 'badge-live', dyeable: true },
+  { id: 30440, name: 'Fury Hair', slot: 'Hair', banner: 'style-nov25', bannerLabel: 'Mystery Style P4', dates: 'Nov 25 – Dec 9', rate: '16.67%', badge: 'Period 4', badgeClass: 'badge-live', dyeable: true },
+
+  // Aurora S1
+  { id: 1003998, name: 'White Choco Bunny', slot: 'Hat', banner: 'aurora-s1', bannerLabel: 'Aurora Stamp S1', dates: 'Oct 6 – Jan 13', rate: '1.50%', badge: 'Season 1', badgeClass: 'badge-season', dyeable: false },
+  { id: 1051372, name: 'Splash Choco Girl', slot: 'Overall', banner: 'aurora-s1', bannerLabel: 'Aurora Stamp S1', dates: 'Oct 6 – Jan 13', rate: '2.50%', badge: 'Season 1', badgeClass: 'badge-season', dyeable: false },
+  { id: 1072876, name: 'Cacao Bear Shoes', slot: 'Shoes', banner: 'aurora-s1', bannerLabel: 'Aurora Stamp S1', dates: 'Oct 6 – Jan 13', rate: '2.50%', badge: 'Season 1', badgeClass: 'badge-season', dyeable: false },
+  { id: 1702405, name: 'Starlight Heart Scepter', slot: 'Weapon', banner: 'aurora-s1', bannerLabel: 'Aurora Stamp S1', dates: 'Oct 6 – Jan 13', rate: '2.00%', badge: 'Season 1', badgeClass: 'badge-season', dyeable: false },
+
+  // Unreleased
+  { id: 1007000, name: 'Brown Flight Headgear', slot: 'Hat', banner: 'unreleased', bannerLabel: 'Unreleased WZ Pool', dates: 'TBA', rate: '—', badge: 'Unreleased', badgeClass: 'badge-upcoming', dyeable: false },
+  { id: 1107002, name: 'Blue Nymph Wing', slot: 'Cape', banner: 'unreleased', bannerLabel: 'Unreleased WZ Pool', dates: 'TBA', rate: '—', badge: 'Unreleased', badgeClass: 'badge-upcoming', dyeable: false },
+  { id: 1077003, name: "Black Air H's", slot: 'Shoes', banner: 'unreleased', bannerLabel: 'Unreleased WZ Pool', dates: 'TBA', rate: '—', badge: 'Unreleased', badgeClass: 'badge-upcoming', dyeable: true },
+  { id: 1702000, name: 'Dual Plasma Blade', slot: 'Weapon', banner: 'unreleased', bannerLabel: 'Unreleased WZ Pool', dates: 'TBA', rate: '—', badge: 'Unreleased', badgeClass: 'badge-upcoming', dyeable: false },
+];
+
+const SLOTS = ['All', 'Hat', 'Hair', 'Overall', 'Cape', 'Shoes', 'Weapon'];
+
+let state = {
+  layout: '3col',
+  leftMode: 'drops',
+  dropTab: 'live',
+  activeBanner: null,
+  activeSlot: 'All',
+  gender: 'f',
+  equipped: {
+    Hair: 31110,
+    Face: 21000,
+    Hat: 1001090,
+    Overall: 1051185,
+    Cape: 1102503,
+    Shoes: 1071032,
+    Weapon: 1702024
+  },
+  recents: [1001090, 1051185, 1102503, 1702024, 1001083]
+};
+
+function setLayout(mode) {
+  state.layout = mode;
+  document.getElementById('shell').classList.toggle('mode-2col', mode === '2col');
+  document.getElementById('btn-3col').classList.toggle('active', mode === '3col');
+  document.getElementById('btn-2col').classList.toggle('active', mode === '2col');
+}
+
+function setLeftMode(mode) {
+  state.leftMode = mode;
+  document.getElementById('left-tab-drops').classList.toggle('active', mode === 'drops');
+  document.getElementById('left-tab-wearing').classList.toggle('active', mode === 'wearing');
+  document.getElementById('drops-subtabs').style.display = mode === 'drops' ? 'flex' : 'none';
+  renderLeft();
+}
+
+function setDropTab(tab) {
+  state.dropTab = tab;
+  document.querySelectorAll('.sub-tab').forEach(b => b.classList.toggle('active', b.dataset.sub === tab));
+  renderLeft();
+}
+
+function filterToBanner(bannerId) {
+  state.activeBanner = state.activeBanner === bannerId ? null : bannerId;
+  renderLeft();
+  renderCatalog();
+}
+
+function clearBannerFilter() {
+  state.activeBanner = null;
+  renderLeft();
+  renderCatalog();
+}
+
+function toggleGender() {
+  state.gender = state.gender === 'f' ? 'm' : 'f';
+  document.getElementById('gender-btn').textContent = state.gender === 'f' ? '♀ Female' : '♂ Male';
+  state.equipped.Hair = state.gender === 'f' ? 31110 : 30440;
+  state.equipped.Face = state.gender === 'f' ? 21000 : 20000;
+  renderCharacter();
+  renderLeft();
+  renderCatalog();
+}
+
+let toastTimer;
+function showToast(html) {
+  const el = document.getElementById('toast');
+  el.innerHTML = html;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function equipItem(item) {
+  if (state.equipped[item.slot] === item.id) {
+    delete state.equipped[item.slot];
+    showToast(`Removed <strong>${item.name}</strong>`);
+  } else {
+    state.equipped[item.slot] = item.id;
+    state.recents = [item.id, ...state.recents.filter(x => x !== item.id)].slice(0, 6);
+    showToast(`Equipped <strong>${item.name}</strong> · ${item.bannerLabel}`);
+  }
+  renderCharacter();
+  renderLeft();
+  renderCatalog();
+  renderRecents();
+}
+
+function trySet(bannerId) {
+  const b = BANNERS.find(x => x.id === bannerId);
+  if (!b || !b.trySet) return;
+  for (const [slot, id] of Object.entries(b.trySet)) {
+    state.equipped[slot] = id;
+  }
+  state.activeBanner = bannerId;
+  showToast(`Trying set from <strong>${b.label}</strong>`);
+  renderCharacter();
+  renderLeft();
+  renderCatalog();
+  renderRecents();
+}
+
+function renderCharacter() {
+  const parts = [
+    { itemId: 2000, region: 'GMS', version: '270' },
+    { itemId: 12000, region: 'GMS', version: '270' },
+  ];
+  for (const id of Object.values(state.equipped)) {
+    if (id) parts.push({ itemId: id, region: 'GMS', version: '270' });
+  }
+  const encoded = encodeURIComponent(JSON.stringify(parts));
+  const img = document.getElementById('char-img');
+  img.style.opacity = '0.55';
+  img.onload = () => { img.style.opacity = '1'; };
+  img.src = `https://maplestory.io/api/character/${encoded}/stand1/0?showears=false&resize=2&flipX=false&renderMode=0`;
+  document.getElementById('wearing-count').textContent = Object.keys(state.equipped).length;
+}
+
+function renderLeft() {
+  const container = document.getElementById('left-content');
+  if (state.leftMode === 'wearing') {
+    const entries = Object.entries(state.equipped);
+    container.innerHTML = entries.map(([slot, id]) => {
+      const item = ITEMS.find(x => x.id === id) || { id, name: slot === 'Face' ? 'Default Face' : `Item ${id}`, bannerLabel: 'Starter' };
+      return `
+        <div class="wear-row">
+          <div class="wear-icon"><img src="${iconUrl(id)}" alt="" /></div>
+          <div class="wear-info">
+            <div class="wear-slot">${slot}</div>
+            <div class="wear-name">${item.name}</div>
+            <div class="wear-src">${item.bannerLabel || 'Starter'}</div>
+          </div>
+          ${slot !== 'Face' ? `<button class="wear-rm" title="Unequip" onclick="delete state.equipped['${slot}']; renderCharacter(); renderLeft(); renderCatalog();">×</button>` : ''}
+        </div>
+      `;
+    }).join('');
+    return;
+  }
+
+  const list = BANNERS.filter(b => b.tab === state.dropTab);
+  container.innerHTML = list.map(b => {
+    const isSel = state.activeBanner === (b.filterTarget || b.id);
+    return `
+      <div class="rot-card ${isSel ? 'selected' : ''} ${b.tab === 'upcoming' ? 'upcoming' : ''}">
+        <div class="rot-head">
+          <span class="badge ${b.badgeClass}">${b.badge}</span>
+          <span class="rot-dates">${b.dates}</span>
+        </div>
+        <div class="rot-title">${b.label}</div>
+        <div class="rot-meta">${b.meta}</div>
+        <div class="rot-thumbs">
+          ${b.thumbs.map(id => `<div class="rot-thumb" onclick="const it = ITEMS.find(x=>x.id===${id}); if(it) equipItem(it);"><img src="${iconUrl(id)}" alt="" /></div>`).join('')}
+          <span class="rot-more">+more</span>
+        </div>
+        <div class="rot-actions">
+          <button class="btn-soft" onclick="filterToBanner('${b.filterTarget || b.id}')">${isSel ? '✓ Filtering right rail' : 'Browse items →'}</button>
+          ${b.trySet ? `<button class="btn-accent" onclick="trySet('${b.id}')">Try set</button>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderSlotPills() {
+  document.getElementById('slot-pills').innerHTML = SLOTS.map(s => `
+    <button class="slot-pill ${state.activeSlot === s ? 'active' : ''}" onclick="state.activeSlot='${s}'; renderSlotPills(); renderCatalog();">${s}</button>
+  `).join('');
+}
+
+function renderCatalog() {
+  const q = document.getElementById('search-input').value.trim().toLowerCase();
+  const pill = document.getElementById('active-banner-pill');
+  if (state.activeBanner) {
+    const b = BANNERS.find(x => x.id === state.activeBanner);
+    document.getElementById('active-banner-label').textContent = `Banner: ${b ? b.label : state.activeBanner}`;
+    pill.style.display = 'flex';
+  } else {
+    pill.style.display = 'none';
+  }
+
+  const filtered = ITEMS.filter(it => {
+    if (state.activeBanner && it.banner !== state.activeBanner) return false;
+    if (state.activeSlot !== 'All' && it.slot !== state.activeSlot) return false;
+    if (q && !it.name.toLowerCase().includes(q) && !it.bannerLabel.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const grid = document.getElementById('catalog-grid');
+  grid.innerHTML = filtered.map(it => {
+    const worn = state.equipped[it.slot] === it.id;
+    return `
+      <button class="item-tile ${worn ? 'worn' : ''} ${it.banner === 'unreleased' ? 'unreleased' : ''}"
+        onclick="equipItem(ITEMS.find(x=>x.id===${it.id}))"
+        onmouseenter="showPopover(event, ${it.id})"
+        onmouseleave="hidePopover()">
+        <div class="tile-img"><img src="${iconUrl(it.id)}" alt="${it.name}" /></div>
+        <div class="tile-name">${it.name}</div>
+        <span class="tile-badge ${it.badgeClass}">${it.badge}</span>
+      </button>
+    `;
+  }).join('');
+}
+
+function renderRecents() {
+  document.getElementById('recents-bar').innerHTML = state.recents.map(id => {
+    const it = ITEMS.find(x => x.id === id);
+    if (!it) return '';
+    const worn = state.equipped[it.slot] === it.id;
+    return `<button class="recent-btn ${worn ? 'worn' : ''}" title="${it.name}" onclick="equipItem(ITEMS.find(x=>x.id===${id}))"><img src="${iconUrl(id)}" alt="" /></button>`;
+  }).join('');
+}
+
+function showPopover(e, id) {
+  const it = ITEMS.find(x => x.id === id);
+  if (!it) return;
+  const pop = document.getElementById('hover-popover');
+  const rect = e.currentTarget.getBoundingClientRect();
+  pop.innerHTML = `
+    <div class="pop-preview"><img src="${iconUrl(it.id)}" alt="" /></div>
+    <div class="pop-title">${it.name}</div>
+    <div class="pop-sub">${it.slot} · ID ${it.id}</div>
+    <dl class="pop-facts">
+      <dt>Source</dt><dd>${it.bannerLabel}</dd>
+      <dt>Window</dt><dd>${it.dates}</dd>
+      <dt>Drop rate</dt><dd>${it.rate}</dd>
+      <dt>NX Dyeable</dt><dd>${it.dyeable ? 'Yes ✓' : 'No'}</dd>
+    </dl>
+    <div class="pop-hint"><span>Click tile to try on</span><span>Official rates ↗</span></div>
+  `;
+  const top = Math.min(window.innerHeight - 280, Math.max(52, rect.top - 20));
+  const left = Math.max(12, document.querySelector('.right-rail').getBoundingClientRect().left - 280);
+  pop.style.top = top + 'px';
+  pop.style.left = left + 'px';
+  pop.classList.add('show');
+}
+
+function hidePopover() {
+  document.getElementById('hover-popover').classList.remove('show');
+}
+
+renderSlotPills();
+renderLeft();
+renderCatalog();
+renderRecents();
+renderCharacter();
+</script>
+</body>
+</html>
