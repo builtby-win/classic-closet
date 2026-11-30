@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DEFAULT_LOOK, EYE_COLORS, faceColorIndex, faceStyleId, formatAttainableInfo, fuzzyScore, matchesFuzzy, renderURL, assetSource, iconURL, matchesJob, randomLook, equipSlot, type Sex, applyPick, stanceForWeapon, weaponSubOf, weaponVariant, wieldOptions, wieldChoice, oneHandedWield, resolveWield, encodeLook, decodeLook, iconFallbackURL, TWO_HAND_SUBS, RANDOM_EQUIP_SLOTS, saveLookToStorage, loadLookForSex, mirrorStyleForSex, firstBannerStyle, defaultHairForSex, defaultFaceForSex, EMOTES } from '../src/lib/fashion';
+import { DEFAULT_LOOK, EYE_COLORS, faceColorIndex, faceStyleId, formatAttainableInfo, fuzzyScore, matchesFuzzy, renderURL, assetSource, iconURL, matchesJob, randomLook, equipSlot, type Sex, applyPick, stanceForWeapon, weaponSubOf, weaponVariant, wieldOptions, wieldChoice, oneHandedWield, resolveWield, encodeLook, decodeLook, iconFallbackURL, TWO_HAND_SUBS, RANDOM_EQUIP_SLOTS, saveLookToStorage, loadLookForSex, mirrorStyleForSex, firstBannerStyle, defaultHairForSex, defaultFaceForSex, EMOTES, faceVariantId, isDefaultOnlyFace } from '../src/lib/fashion';
 import catalog from '../src/data/catalog.json';
 import { dropInfo } from '../src/lib/drops';
 import type { FastCatalog } from '../src/lib/fashion';
@@ -434,4 +434,11 @@ test('emote round-trips through the share URL and unknown emotes are dropped', (
   assert.equal(decodeLook('hair=30130&face=20033&emote=nope')?.emote, undefined);
   assert.equal(new URLSearchParams(encodeLook({ ...DEFAULT_LOOK, emoteFrame: 1 })).has('emoteFrame'), false);
   assert.deepEqual(EMOTES.filter((emote) => emote.key).map((emote) => emote.key), ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7']);
+});
+
+test('default-only faces ignore eye color; other faces keep their variants', () => {
+  assert.equal(faceVariantId('m', 39, 4), 20039);
+  assert.equal(isDefaultOnlyFace(20039), true);
+  assert.equal(faceVariantId('m', 40, 4), 20440);
+  assert.equal(faceVariantId('f', 39, 4), 21439);
 });

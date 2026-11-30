@@ -318,22 +318,23 @@ export function stanceForWeapon(sub: string | undefined, currentAnim: string): {
   return null;
 }
 
-/** Banner/group sort for equip drawers: sales still on first (by urgency), classic next, lapsed sales last.
- *  Halloween/Mystery crates end Nov 4 → Nov 4 Mystery crate ends Nov 18 → Nov 18 Mystery crate / covers → Aurora stamp ends Jan 13. */
+/** Banner/group sort for equip drawers: live NX first (newest/urgent first),
+ *  past NX rotations next, unreleased NX next, and regular classic job equips last. */
 export const GROUP_RANK: Record<string, number> = {
-  'founder-crate': 0,
-  'halloween-crate': 1,
-  'mystery-crate': 2,
-  'mystery-crate-2': 3,
-  'mystery-crate-3': 4,
-  'black-friday-crate': 4,
-  'cover-10day': 5,
-  'aurora-crate': 6,
-  'style-coupon': 7,
-  'classic-equips': 8,
+  'black-friday-crate': 0,
+  'mystery-crate-3': 1,
+  'cover-10day': 2,
+  'aurora-crate': 3,
+  'style-coupon': 4,
+  'mystery-crate-2': 5,
+  'mystery-crate': 6,
+  'halloween-crate': 7,
+  'founder-crate': 8,
+  'unreleased': 10,
+  'classic-equips': 11,
 };
 
-/** Rank for a lapsed sale: after every live group and classic equips. */
+/** Rank for a lapsed NX sale: after live NX, ahead of unreleased NX and classic job equips. */
 const EXPIRED_RANK = 9;
 
 /** `now` (client clock) demotes items whose sale window has ended; without it the baked order applies. */
@@ -343,7 +344,7 @@ export function bannerRank(item: ItemMeta | HairStyleMeta | undefined, now?: num
   if (now != null && group && group !== 'classic-equips' && group !== 'unreleased'
     && !attainableNow(item.attainable !== false, getBanner(CATALOG, item.bannerId), now)) return EXPIRED_RANK;
   if (group && group in GROUP_RANK) return GROUP_RANK[group]!;
-  return 8;
+  return 11;
 }
 
 /** Short group tag for badges */
@@ -382,8 +383,16 @@ export function faceColorIndex(faceId: number): number {
   return Math.floor(faceId / 100) % 10;
 }
 
+/** Faces whose art ships only as the base frame (no eye-color variants or emotes in any dataset yet). */
+const DEFAULT_ONLY_FACES: ReadonlySet<number> = new Set([20039]);
+
+export function isDefaultOnlyFace(faceId: number): boolean {
+  return DEFAULT_ONLY_FACES.has(faceId);
+}
+
 export function faceVariantId(sex: Sex, styleId: number, color: number): number {
-  return (sex === 'f' ? 21000 : 20000) + color * 100 + styleId;
+  const base = (sex === 'f' ? 21000 : 20000) + styleId;
+  return DEFAULT_ONLY_FACES.has(base) ? base : base + color * 100;
 }
 
 export function hairBaseName(name: string): string {
@@ -520,6 +529,86 @@ export function randomLook(sex: Sex, random: () => number = Math.random, exclude
     ...DEFAULT_LOOK, sex, items, hairCol,
     hair,
     face: faceVariantId(sex, faceStyle, eyeColor),
+    ...(stance ? { anim: stance.anim, frame: stance.frame } : null),
+  };
+}
+
+/**
+ * Randomize a look while keeping any locked slots from `current` intact.
+ * Respects Top/Bottom ↔ Overall and 2H Weapon ↔ Shield compatibility.
+ */
+export function randomLookWithLocks(
+  current: Look,
+  lockedSlots: ReadonlySet<string>,
+  random: () => number = Math.random,
+  excludedSlots: readonly RandomEquipSlot[] = [],
+  nxOnly = true,
+  job = 'All',
+): Look {
+  const rolled = randomLook(current.sex, random, excludedSlots, nxOnly, job);
+  if (lockedSlots.size === 0) {
+    return { ...rolled, name: current.name, skin: current.skin };
+  }
+  const items: Look['items'] = { ...rolled.items };
+  const topBottomLocked = lockedSlots.has('Top') || lockedSlots.has('Bottom');
+  const overallLocked = lockedSlots.has('Overall');
+  if (overallLocked && current.items.Overall != null) {
+    delete items.Top;
+    delete items.Bottom;
+    items.Overall = current.items.Overall;
+  } else if (topBottomLocked) {
+    delete items.Overall;
+    if (lockedSlots.has('Top')) {
+      if (current.items.Top != null) items.Top = current.items.Top;
+      else delete items.Top;
+    }
+    if (lockedSlots.has('Bottom')) {
+      if (current.items.Bottom != null) items.Bottom = current.items.Bottom;
+      else delete items.Bottom;
+    }
+  }
+  for (const slot of lockedSlots) {
+    if (slot === 'Hair' || slot === 'Face' || slot === 'Skin' || slot === 'Top' || slot === 'Bottom' || slot === 'Overall') continue;
+    if (slot === 'Accessories') {
+      for (const [k, v] of Object.entries(current.items)) {
+        if (!['Hat', 'Top', 'Bottom', 'Overall', 'Shoes', 'Glove', 'Weapon', 'Shield', 'Cape'].includes(k)) {
+          items[k] = v;
+        }
+      }
+      continue;
+    }
+    if (current.items[slot] != null) items[slot] = current.items[slot];
+    else delete items[slot];
+  }
+  // Keep Shield ↔ 2H Weapon consistent if either was locked.
+  const weaponSub = items.Weapon != null ? weaponSubOf(CATALOG.items[items.Weapon], lockedSlots.has('Weapon') ? current.wield : undefined) : undefined;
+  if (lockedSlots.has('Weapon') && weaponSub && TWO_HAND_SUBS[weaponSub]) {
+    delete items.Shield;
+  } else if (lockedSlots.has('Shield') && items.Shield != null && weaponSub && TWO_HAND_SUBS[weaponSub]) {
+    const fallback = randomClassicWeapon(current.sex, job === 'All' ? 'Beginner' : job);
+    if (fallback != null && !TWO_HAND_SUBS[weaponSubOf(CATALOG.items[fallback]) ?? '']) items.Weapon = fallback;
+    else delete items.Weapon;
+  }
+  const nextWield = lockedSlots.has('Weapon') ? current.wield : undefined;
+  const finalWeaponSub = items.Weapon != null ? weaponSubOf(CATALOG.items[items.Weapon], nextWield) : undefined;
+  const stance = stanceForWeapon(finalWeaponSub, DEFAULT_LOOK.anim);
+  // Preserve dyes only for items that stayed from `current`
+  let dyes: Look['dyes'];
+  if (current.dyes) {
+    const keptIds = new Set(Object.values(items).map(String));
+    const keptDyes = Object.entries(current.dyes).filter(([id]) => keptIds.has(id));
+    if (keptDyes.length) dyes = Object.fromEntries(keptDyes.map(([id, d]) => [id, { ...d }]));
+  }
+  return {
+    ...rolled,
+    name: current.name,
+    skin: current.skin,
+    hair: lockedSlots.has('Hair') ? current.hair : rolled.hair,
+    hairCol: lockedSlots.has('Hair') ? current.hairCol : rolled.hairCol,
+    face: lockedSlots.has('Face') ? current.face : rolled.face,
+    items,
+    wield: nextWield,
+    dyes,
     ...(stance ? { anim: stance.anim, frame: stance.frame } : null),
   };
 }

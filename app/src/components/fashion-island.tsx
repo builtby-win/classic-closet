@@ -17,6 +17,7 @@ import {
   faceColorIndex,
   faceStyleId,
   faceVariantId,
+  isDefaultOnlyFace,
   formatAttainableInfo,
   getBanner,
   getItem,
@@ -933,11 +934,15 @@ export default function FashionIsland() {
     }
 
     // 3. Style Coupons
-    const sc = CATALOG.banners['style-oct28'];
-    if (sc) {
+    for (const [bannerId, hairIds, faceIds] of [
+      ['style-nov25', mysteryHairs, mysteryFaces],
+      ['style-signature', signatureHairs, signatureFaces],
+    ] as const) {
+      const sc = CATALOG.banners[bannerId];
+      if (!sc) continue;
       const days = getDays(sc.end);
       const items: Array<{ id: number; name: string; sub: string; rate?: string; isHair?: boolean; sex?: 'm' | 'f' | 'u'; sexMismatch?: number }> = [];
-      for (const hId of [...mysteryHairs, ...signatureHairs]) {
+      for (const hId of hairIds) {
         const meta = getStyle(CATALOG, hId);
         if (meta) items.push({
           id: hId,
@@ -949,7 +954,7 @@ export default function FashionIsland() {
           sexMismatch: meta.sex !== look.sex ? 1 : 0,
         });
       }
-      for (const fId of [...mysteryFaces, ...signatureFaces]) {
+      for (const fId of faceIds) {
         const meta = getItem(CATALOG, fId);
         if (meta) items.push({
           id: fId,
@@ -1761,7 +1766,7 @@ export default function FashionIsland() {
                         </div>
                       );
                     })()}
-                    {(slot.id === 'Hair' || slot.id === 'Face') && <div className="rail-colors" role="group" aria-label={slot.id === 'Hair' ? 'Hair color' : 'Eye color'}>
+                    {(slot.id === 'Hair' || (slot.id === 'Face' && !isDefaultOnlyFace(look.face))) && <div className="rail-colors" role="group" aria-label={slot.id === 'Hair' ? 'Hair color' : 'Eye color'}>
                       {(slot.id === 'Hair' ? HAIR_COLORS : EYE_COLORS).map((color, i) => <ColorSwatch key={color} color={color} dot={(slot.id === 'Hair' ? HAIR_DOTS : EYE_DOTS)[i]} selected={(slot.id === 'Hair' ? look.hairCol : faceColorIndex(look.face)) === i} onClick={() => slot.id === 'Hair' ? patch({ hair: Math.floor(look.hair / 10) * 10 + i, hairCol: i }) : patch({ face: faceVariantId(look.face >= 21000 ? 'f' : 'm', faceStyleId(look.face), i) })} />)}
                     </div>}
                     <div className="slot-tiles">
@@ -2079,7 +2084,7 @@ export default function FashionIsland() {
                 </div>
               </div>
             )}
-            {catSec === 'Face' && (
+            {catSec === 'Face' && !isDefaultOnlyFace(look.face) && (
               <div id="drawer-color">
                 <span id="drawer-color-label">Eye color · {EYE_COLORS[faceColorIndex(look.face)]}</span>
                 <div id="drawer-color-band" role="group" aria-label="Eye color">
