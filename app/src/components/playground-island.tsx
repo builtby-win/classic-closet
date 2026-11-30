@@ -26,6 +26,7 @@ import {
   iconURL,
   loadLookForSex,
   loadLookFromStorage,
+  saveLookToStorage,
   matchesFuzzy,
   matchesJob,
   mirrorStyleForSex,
@@ -107,6 +108,7 @@ const CRATE_CHIPS = [
   { bannerId: 'black-friday-crate-nov25', group: 'black-friday-crate', icon: '🖤', label: 'Black Friday' },
   { bannerId: 'founder-crate-oct26', group: 'founder-crate', icon: '🎖️', label: "Founder's" },
 ] as const;
+const BANNER_TYPE_ICONS = { crate: '📦', 'style-coupon': '💇', shop: '🍁', covers: '🧢' } as const;
 /** Tiles a closet rail scrolls through before it hands off to "See all". */
 const RAIL_PREVIEW = 12;
 const EQUIP_SECTIONS = [
@@ -200,16 +202,16 @@ function loadInitialLook(): Look {
  *  mirrors every change back to the URL (shareable) + localStorage. */
 function useLook() {
   const [look, setLook] = useState<Look>(DEFAULT_LOOK);
-  const hydratedRef = useRef(false);
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    hydratedRef.current = true;
     const initial = loadInitialLook();
     setLook(initial);
+    setHydrated(true);
   }, []);
 
   useEffect(() => {
-    if (!hydratedRef.current) return;
+    if (!hydrated) return;
     const encoded = encodeLook(look);
     const currentUrl = new URL(window.location.href);
     const viewParam = currentUrl.searchParams.get('view');
@@ -217,7 +219,8 @@ function useLook() {
     if (viewParam) currentUrl.searchParams.set('view', viewParam);
     currentUrl.hash = '';
     history.replaceState(null, '', currentUrl.pathname + currentUrl.search);
-  }, [look]);
+    saveLookToStorage(look);
+  }, [look, hydrated]);
 
   return [look, setLook] as const;
 }
@@ -1613,29 +1616,44 @@ export default function PlaygroundIsland() {
     };
   }, []);
 
+  // Same cards, same order as the left rail's live list, so both sidebars stay in sync.
+  const bannerChips = useMemo(
+    () => [
+      ...bannerCards.filter((c) => c.isActive && !c.isUpcoming).sort((a, b) => (a.daysLeft ?? 999) - (b.daysLeft ?? 999)),
+      ...bannerCards.filter((c) => c.isUpcoming),
+    ],
+    [bannerCards],
+  );
+
+  useEffect(() => {
+    if (!crateFilter) return;
+    document.querySelector('#crate-bar .crate-chip.on:not(.crate-shuffle)')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  }, [crateFilter]);
+
   const crateBar = (
     <div id="crate-bar" role="group" aria-label="Filter by crate">
       <button type="button" className="crate-chip crate-dye" onClick={() => { setSettingsOpen(false); setDyeOpen(true); }}><span aria-hidden="true">💧</span> Dye</button>
       <button type="button" className={'crate-chip' + (!crateFilter ? ' on' : '')} aria-pressed={!crateFilter} onClick={() => setCrateFilter(null)}>All</button>
-      {CRATE_CHIPS.flatMap((chip) => {
-        const banner = CATALOG.banners[chip.bannerId];
+      {bannerChips.flatMap((card) => {
+        const chip = CRATE_CHIPS.find((c) => c.bannerId === card.id);
+        const banner = CATALOG.banners[card.id];
         const info = banner ? dropInfo(banner, dropNow ?? Date.now()) : null;
         if (!banner || !info || info.state === 'ended') return [];
         const time = info.state === 'upcoming' ? 'Soon' : info.isNew ? 'NEW' : formatCountdown(banner, true);
         return [(
           <button
-            key={chip.bannerId}
+            key={card.id}
             type="button"
-            className={'crate-chip' + (crateFilter === chip.bannerId ? ' on' : '') + (info.state === 'upcoming' ? ' upcoming' : '')}
-            aria-pressed={crateFilter === chip.bannerId}
-            onClick={() => setCrateFilter(crateFilter === chip.bannerId ? null : chip.bannerId)}
+            className={'crate-chip' + (crateFilter === card.id ? ' on' : '') + (info.state === 'upcoming' ? ' upcoming' : '')}
+            aria-pressed={crateFilter === card.id}
+            onClick={() => setCrateFilter(crateFilter === card.id ? null : card.id)}
           >
-            <span aria-hidden="true">{chip.icon}</span> {chip.label}
+            <span aria-hidden="true">{chip?.icon ?? BANNER_TYPE_ICONS[card.type]}</span> {chip?.label ?? card.label}
             {time && <em className={'crate-chip-time' + (info.endingSoon ? ' soon' : info.isNew ? ' new' : '')}>{time}</em>}
           </button>
         )];
       })}
-      {crateFilter && !CRATE_CHIPS.some((c) => c.bannerId === crateFilter) && (
+      {crateFilter && !bannerChips.some((c) => c.id === crateFilter) && (
         <button
           type="button"
           className={'crate-chip on' + (crateFilter === 'unreleased' ? ' unreleased' : '')}
