@@ -297,7 +297,7 @@ try {
 const overlay: {
   pins?: Array<{ name: string; id: number; note?: string; src?: PinSource }>;
   hide?: Array<{ id: number; note?: string; wrongIconMd5?: string }>;
-  artAliases?: Array<{ id: number; artId: number; src: 'GMS' | 'MCW' | 'MCW1'; note?: string }>;
+  artAliases?: Array<{ id: number; artId: number; src: 'GMS' | 'MCW' | 'MCW1' | 'MCW12'; note?: string }>;
 } = JSON.parse(
   readFileSync(join(ROOT, 'data', 'nexon-overlay.json'), 'utf8'),
 );
@@ -1151,7 +1151,7 @@ await assertNoAmbiguousNames();
 for (const alias of overlay.artAliases ?? []) {
   const item = fastCatalog.items[alias.id];
   if (!item) throw new Error(`artAlias ${alias.id} is not in the catalog`);
-  item.art = alias.src === 'MCW1' ? { id: alias.artId, region: 'MCW', version: '1' } : alias.src === 'GMS' ? { id: alias.artId, region: 'GMS', version: '270' } : { id: alias.artId, region: 'MCW', version: 'CBT2' };
+  item.art = alias.src === 'MCW12' ? { id: alias.artId, region: 'MCW', version: '1.2' } : alias.src === 'MCW1' ? { id: alias.artId, region: 'MCW', version: '1' } : alias.src === 'GMS' ? { id: alias.artId, region: 'GMS', version: '270' } : { id: alias.artId, region: 'MCW', version: 'CBT2' };
 }
 
 const out = join(ROOT, 'src', 'data', 'catalog.json');

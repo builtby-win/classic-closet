@@ -14,7 +14,7 @@ import { EMOTES, EYE_COLORS, faceVariantId, isDefaultOnlyFace } from '../src/lib
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const catalogPath = join(ROOT, 'src', 'data', 'catalog.json');
 const catalog = JSON.parse(readFileSync(catalogPath, 'utf8'));
-const overlay: { weaponFits?: Array<{ id: number; types: string[] }>; artAliases?: Array<{ id: number; artId: number; src: 'GMS' | 'MCW' | 'MCW1'; note?: string }> } = JSON.parse(readFileSync(join(ROOT, 'data', 'nexon-overlay.json'), 'utf8'));
+const overlay: { weaponFits?: Array<{ id: number; types: string[] }>; artAliases?: Array<{ id: number; artId: number; src: 'GMS' | 'MCW' | 'MCW1' | 'MCW12'; note?: string }> } = JSON.parse(readFileSync(join(ROOT, 'data', 'nexon-overlay.json'), 'utf8'));
 /** Weapon types Nexon says a cash skin fits, for skins whose dataset ships fewer frame books. */
 const weaponFits = new Map((overlay.weaponFits ?? []).map((fit) => [fit.id, fit]));
 
@@ -49,7 +49,7 @@ async function fetchWithTimeout(url: string, ms = 7000): Promise<Response> {
   return fetch(url, { headers: UA, signal: AbortSignal.timeout(ms) });
 }
 
-function sourceBase(src?: 'GMS' | 'OSMS' | 'MCW' | 'MCW1', sub?: string): string {
+function sourceBase(src?: 'GMS' | 'OSMS' | 'MCW' | 'MCW1' | 'MCW12', sub?: string): string {
   // Same numeric ids are different items per region (e.g. GMS 1332001 is
   // Halfmoon Zamadar, MCW 1332001 is Fruit Knife). Region is the catalog's
   // per-item src verdict — bake strictly from that region, never silently
@@ -59,10 +59,12 @@ function sourceBase(src?: 'GMS' | 'OSMS' | 'MCW' | 'MCW1', sub?: string): string
   // MCW1 = Classic launch dataset (MCW/1), for cosmetics newer than CBT2 whose
   // ids hold different retail items in GMS 270 (cf. 20028 Crystal Face).
   if (src === 'MCW1') return 'https://maplestory.io/api/MCW/1';
+  // MCW/1.2: newer Classic dataset, for OSMS items absent from CBT2 (pinned via overlay artAliases).
+  if (src === 'MCW12') return 'https://maplestory.io/api/MCW/1.2';
   return gmsFirst ? 'https://maplestory.io/api/GMS/270' : 'https://maplestory.io/api/MCW/CBT2';
 }
 
-async function fetchItemData(id: number, src?: 'GMS' | 'OSMS' | 'MCW' | 'MCW1', sub?: string, tries = 3): Promise<any | null> {
+async function fetchItemData(id: number, src?: 'GMS' | 'OSMS' | 'MCW' | 'MCW1' | 'MCW12', sub?: string, tries = 3): Promise<any | null> {
   // Transient flakes retry here, then throw loud instead of baking wrong art.
   const alias = artAliases.get(id);
   if (alias) {
@@ -225,7 +227,7 @@ function extractFrames(raw: any, actions: Set<string> = BAKED_ACTIONS): Record<s
 
 async function bakeItem(id: number, meta: any): Promise<boolean> {
   const dest = join(ITEMS_DIR, `${id}.json`);
-  const base = sourceBase(meta?.src, meta?.sub);
+  const base = sourceBase(artAliases.get(id)?.src ?? meta?.src, meta?.sub);
   if (existsSync(dest)) {
     // A catalog src change (e.g. a new MCW1 pin) must invalidate art baked from the old source.
     // Files baked before the stamp existed are trusted, except MCW1 ones: those ids are
@@ -271,7 +273,7 @@ async function bakeMotion(id: number, meta: any): Promise<void> {
   if (!existsSync(join(ITEMS_DIR, `${id}.json`))) return;
   if (existsSync(dest) && JSON.parse(readFileSync(dest, 'utf8')).v >= MOTION_VERSION) return;
   const raw = await fetchItemData(id, meta?.src, meta?.sub);
-  if (!raw?.frameBooks) return;
+  if (!raw?.frameBooks) throw new Error(`Could not fetch motion frames for ${id}`);
   // Written even when empty so reruns skip items (e.g. cash weapons) with no motion.
   writeFileSync(dest, JSON.stringify({ id, v: MOTION_VERSION, frames: extractFrames(raw, MOTION_ACTIONS) }));
 }

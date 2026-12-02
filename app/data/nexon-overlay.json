@@ -34,6 +34,156 @@
       "artId": 1452018,
       "src": "GMS",
       "note": "Magical Destruction Bow: Classic id 1452013 has no MCW art and is a different bow (Fire Arund) in GMS 270. GMS 1452018 (Bow of Magical Destruction) has a pixel-identical icon to the Nexon item icon (verified 2026-11-25)."
+    },
+    {
+      "id": 1002213,
+      "artId": 1002213,
+      "src": "MCW12",
+      "note": "Classic id holds this item only in MCW/1.2 (absent from MCW/CBT2; GMS 270 holds a different item). Names verified against MCW/1.2."
+    },
+    {
+      "id": 1002214,
+      "artId": 1002214,
+      "src": "MCW12",
+      "note": "Classic id holds this item only in MCW/1.2 (absent from MCW/CBT2; GMS 270 holds a different item). Names verified against MCW/1.2."
+    },
+    {
+      "id": 1002215,
+      "artId": 1002215,
+      "src": "MCW12",
+      "note": "Classic id holds this item only in MCW/1.2 (absent from MCW/CBT2; GMS 270 holds a different item). Names verified against MCW/1.2."
+    },
+    {
+      "id": 1002216,
+      "artId": 1002216,
+      "src": "MCW12",
+      "note": "Classic id holds this item only in MCW/1.2 (absent from MCW/CBT2; GMS 270 holds a different item). Names verified against MCW/1.2."
+    },
+    {
+      "id": 1002993,
+      "artId": 1002993,
+      "src": "MCW12",
+      "note": "Classic id holds this item only in MCW/1.2 (absent from MCW/CBT2; GMS 270 holds a different item). Names verified against MCW/1.2."
+    },
+    {
+      "id": 1003001,
+      "artId": 1003001,
+      "src": "MCW12",
+      "note": "Classic id holds this item only in MCW/1.2 (absent from MCW/CBT2; GMS 270 holds a different item). Names verified against MCW/1.2."
+    },
+    {
+      "id": 1032024,
+      "artId": 1032024,
+      "src": "MCW12",
+      "note": "Classic id holds this item only in MCW/1.2 (absent from MCW/CBT2; GMS 270 holds a different item). Names verified against MCW/1.2."
+    },
+    {
+      "id": 1302020,
+      "artId": 1302020,
+      "src": "MCW12",
+      "note": "Classic id holds this item only in MCW/1.2 (absent from MCW/CBT2; GMS 270 holds a different item). Names verified against MCW/1.2."
+    },
+    {
+      "id": 1302021,
+      "artId": 1302021,
+      "src": "MCW12",
+      "note": "Classic id holds this item only in MCW/1.2 (absent from MCW/CBT2; GMS 270 holds a different item). Names verified against MCW/1.2."
+    },
+    {
+      "id": 1302022,
+      "artId": 1302022,
+      "src": "MCW12",
+      "note": "Classic id holds this item only in MCW/1.2 (absent from MCW/CBT2; GMS 270 holds a different item). Names verified against MCW/1.2."
+    },
+    {
+      "id": 1302023,
+      "artId": 1302023,
+      "src": "MCW12",
+      "note": "Classic id holds this item only in MCW/1.2 (absent from MCW/CBT2; GMS 270 holds a different item). Names verified against MCW/1.2."
+    },
+    {
+      "id": 1302024,
+      "artId": 1302024,
+      "src": "MCW12",
+      "note": "Classic id holds this item only in MCW/1.2 (absent from MCW/CBT2; GMS 270 holds a different item). Names verified against MCW/1.2."
+    },
+    {
+      "id": 1302025,
+      "artId": 1302025,
+      "src": "MCW12",
+      "note": "Classic id holds this item only in MCW/1.2 (absent from MCW/CBT2; GMS 270 holds a different item). Names verified against MCW/1.2."
+    },
+    {
+      "id": 1302026,
+      "artId": 1302026,
+      "src": "MCW12",
+      "note": "Classic id holds this item only in MCW/1.2 (absent from MCW/CBT2; GMS 270 holds a different item). Names verified against MCW/1.2."
+    },
+    {
+      "id": 1312011,
+      "artId": 1312011,
+      "src": "MCW12",
+      "note": "Classic id holds this item only in MCW/1.2 (absent from MCW/CBT2; GMS 270 holds a different item). Names verified against MCW/1.2."
+    },
+    {
+      "id": 1312012,
+      "artId": 1312012,
+      "src": "MCW12",
+      "note": "Classic id holds this item only in MCW/1.2 (absent from MCW/CBT2; GMS 270 holds a different item). Names verified against MCW/1.2."
+    },
+    {
+      "id": 1322026,
+      "artId": 1322026,
+      "src": "MCW12",
+      "note": "Classic id holds this item only in MCW/1.2 (absent from MCW/CBT2; GMS 270 holds a different item). Names verified against MCW/1.2."
+    },
+    {
+      "id": 1332022,
+      "artId": 1332022,
+      "src": "MCW12",
+      "note": "Classic id holds this item only in MCW/1.2 (absent from MCW/CBT2; GMS 270 holds a different item). Names verified against MCW/1.2."
+    },
+    {
+      "id": 1332023,
+      "artId": 1332023,
+      "src": "MCW12",
+      "note": "Classic id holds this item only in MCW/1.2 (absent from MCW/CBT2; GMS 270 holds a different item). Names verified against MCW/1.2."
+    },
+    {
+      "id": 1332024,
+      "artId": 1332024,
+      "src": "MCW12",
+      "note": "Classic id holds this item only in MCW/1.2 (absent from MCW/CBT2; GMS 270 holds a different item). Names verified against MCW/1.2."
+    },
+    {
+      "id": 1402011,
+      "artId": 1402011,
+      "src": "MCW12",
+      "note": "Classic id holds this item only in MCW/1.2 (absent from MCW/CBT2; GMS 270 holds a different item). Names verified against MCW/1.2."
+    },
+    {
+      "id": 1432009,
+      "artId": 1432009,
+      "src": "MCW12",
+      "note": "Classic id holds this item only in MCW/1.2 (absent from MCW/CBT2; GMS 270 holds a different item). Names verified against MCW/1.2."
+    },
+    {
+      "id": 1442010,
+      "artId": 1442010,
+      "src": "MCW12",
+      "note": "Classic id holds this item only in MCW/1.2 (absent from MCW/CBT2; GMS 270 holds a different item). Names verified against MCW/1.2."
+    },
+    {
+      "id": 1442011,
+      "artId": 1442011,
+      "src": "MCW12",
+      "note": "Classic id holds this item only in MCW/1.2 (absent from MCW/CBT2; GMS 270 holds a different item). Names verified against MCW/1.2."
+    },
+    {
+      "id": 1442012,
+      "artId": 1442012,
+      "src": "MCW12",
+      "note": "Classic id holds this item only in MCW/1.2 (absent from MCW/CBT2; GMS 270 holds a different item). Names verified against MCW/1.2."
     }
   ],
   "weaponFits": [
