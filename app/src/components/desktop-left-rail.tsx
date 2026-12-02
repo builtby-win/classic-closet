@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import { iconFallbackURL, iconURL } from '../lib/fashion';
 import { bannerPhase, groupBanners } from '../lib/banner-nav';
-import WearingPanel from './wearing-panel';
-import type { WearingDye } from './dye-station';
 
 type ItemSex = 'm' | 'f' | 'u';
 
@@ -58,36 +56,19 @@ export function DesktopLeftRail(props: {
   unreleased: UnreleasedPoolSummary;
   activeBannerId: string | null;
   hairCol: number;
-  wornItems: LeftRailWornItem[];
-  lockedSlots: ReadonlySet<string>;
-  dyedIds?: ReadonlySet<number>;
-  dye?: WearingDye;
-  onDye?: (id?: number) => void;
   onSelectBanner: (bannerId: string | null) => void;
   onTrySet: (bannerId: string, items: Array<{ id: number; isHair?: boolean; sub: string; sex?: ItemSex }>) => void;
   onWearItem: (id: number, sub: string, isHair?: boolean) => void;
-  onRemoveEquip: (id: number, sub: string) => void;
-  onToggleLock: (slot: string) => void;
-  onUnlockAll: () => void;
-  onClearEquips: () => void;
-  onOpenSlot?: (slot: string) => void;
   onGoHome: () => void;
 }) {
-  const [mode, setMode] = useState<'drops' | 'wearing'>('drops');
   const [dropTab, setDropTab] = useState<'live' | 'upcoming' | 'past'>('live');
 
   const { live: liveCards, upcoming: upcomingCards, past: pastCards } = groupBanners(props.bannerCards);
-
-  // Opening the dye station reveals the Wearing list it lives in.
-  useEffect(() => {
-    if (props.dye?.open) setMode('wearing');
-  }, [props.dye?.open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A filter picked from the right-hand chip bar must reveal its card here.
   useEffect(() => {
     const card = props.bannerCards.find((c) => c.id === props.activeBannerId);
     if (!card) return;
-    setMode('drops');
     setDropTab(bannerPhase(card));
   }, [props.activeBannerId]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -174,7 +155,7 @@ export function DesktopLeftRail(props: {
   };
 
   return (
-    <aside id="left-rail" aria-label="Rotations and equipped items">
+    <aside id="left-rail" aria-label="Rotations">
       <div className="lr-top">
         <div className="lr-brand-row">
           <button type="button" className="brand-home" onClick={props.onGoHome} aria-label="Classic Closet: back to the main closet">
@@ -184,28 +165,12 @@ export function DesktopLeftRail(props: {
           <a className="site-credit" href="https://builtby.win/ston" target="_blank" rel="noopener noreferrer">by ston</a>
         </div>
         <div className="lr-mode-tabs" role="tablist" aria-label="Left panel view">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'drops'}
-            className={mode === 'drops' ? 'active' : undefined}
-            onClick={() => setMode('drops')}
-          >
+          <button type="button" role="tab" aria-selected="true" className="active">
             Drops &amp; Coming Up <span className="lr-count">{liveCards.length}</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'wearing'}
-            className={mode === 'wearing' ? 'active' : undefined}
-            onClick={() => setMode('wearing')}
-          >
-            Wearing <span className="lr-count">{props.wornItems.length}</span>
           </button>
         </div>
       </div>
 
-      {mode === 'drops' ? (
         <>
           <div className="lr-subtabs" role="tablist" aria-label="Rotation status">
             <button type="button" role="tab" aria-selected={dropTab === 'live'} className={'lr-subtab' + (dropTab === 'live' ? ' active' : '')} onClick={() => setDropTab('live')}>
@@ -284,22 +249,6 @@ export function DesktopLeftRail(props: {
             {dropTab === 'past' && pastCards.map((c) => renderCard(c, 'past'))}
           </div>
         </>
-      ) : (
-        <div className="lr-scroll">
-          <WearingPanel
-            wornItems={props.wornItems}
-            lockedSlots={props.lockedSlots}
-            dyedIds={props.dyedIds}
-            dye={props.dye}
-            onDye={props.onDye}
-            onToggleLock={props.onToggleLock}
-            onUnlockAll={props.onUnlockAll}
-            onRemoveEquip={props.onRemoveEquip}
-            onClearEquips={props.onClearEquips}
-            onOpenSlot={props.onOpenSlot}
-          />
-        </div>
-      )}
     </aside>
   );
 }

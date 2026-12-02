@@ -94,13 +94,16 @@ const HAIR_DOTS = ['#23232a', '#a83a32', '#d97b2e', '#e3c46a', '#4a8f4d', '#4a6f
 const EYE_DOTS = ['#24242b', '#4a82c5', '#c94747', '#4a9459', '#826044', '#48aeb6', '#8050aa', '#8c3440', '#e8e8e8'];
 
 type ViewTab = 'slots' | 'wearing' | 'outfits' | 'limited' | 'crates' | 'styles';
-const VIEW_OPTIONS: Record<ViewTab, { label: string; shortLabel: string; icon: string; desc: string }> = {
+/** Dye Station is a selectable view backed by `dyeOpen`, not a ViewTab. */
+type MenuView = ViewTab | 'dye';
+const VIEW_OPTIONS: Record<MenuView, { label: string; shortLabel: string; icon: string; desc: string }> = {
   slots: { label: 'Closet', shortLabel: 'Closet', icon: '👗', desc: 'Equipped slots & catalog' },
   wearing: { label: 'Wearing', shortLabel: 'Wearing', icon: '🧥', desc: 'Equipped breakdown & slot locks' },
   outfits: { label: 'My Outfits', shortLabel: 'Outfits', icon: '⭐', desc: 'Saved looks & compare' },
   limited: { label: 'Limited Shop', shortLabel: 'Limited Shop', icon: '🛍️', desc: 'All limited crates, styles & sales' },
   crates: { label: 'Mystery Crates', shortLabel: 'Crates', icon: '📦', desc: 'Mystery & Founder’s crates' },
   styles: { label: 'Style Rotations', shortLabel: 'Styles', icon: '✨', desc: 'Hair & face style coupons' },
+  dye: { label: 'Dye Station', shortLabel: 'Dye', icon: '🎨', desc: 'Recolor worn items' },
 };
 const SKIN_TONES: Record<number, string> = { 2000: '#ffddaa', 2001: '#bb9966', 2002: '#7a4a22', 2003: '#ffeecc', 2004: '#ccccdd', 2005: '#eeeeee', 2006: '#ffdddd' };
 const AVATAR_PX = 44;
@@ -244,20 +247,9 @@ export default function PlaygroundIsland() {
   const [dyeOpen, setDyeOpen] = useState(false);
   const [dyeCompare, setDyeCompare] = useState(false);
   const [dyeTarget, setDyeTarget] = useState<number | null>(null);
-  const [isDesktop3Col, setIsDesktop3Col] = useState(false);
   const [emoteOpen, setEmoteOpen] = useState(false);
   const emoteSprites = useEmoteSprites(look.face);
 
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1180px)');
-    const sync = () => {
-      setIsDesktop3Col(mq.matches);
-      if (mq.matches) setViewTab((v) => (v === 'wearing' ? 'slots' : v));
-    };
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
   const [controller, setController] = useState<PlayController | null>(null);
   const lookRef = useRef(look);
   lookRef.current = look;
@@ -305,8 +297,7 @@ export default function PlaygroundIsland() {
 
   const openDye = useCallback((id?: number) => {
     setSettingsOpen(false);
-    // From 1180px the dye station lives in the left rail; below that it takes over the sheet's Wearing tab.
-    if (!window.matchMedia('(min-width: 1180px)').matches) setViewTab('wearing');
+    // The dye station is a view in the right-hand sheet at every breakpoint.
     if (id != null) setDyeTarget(id);
     setDyeOpen(true);
   }, []);
@@ -759,6 +750,9 @@ export default function PlaygroundIsland() {
   }, []);
 
   const [viewTab, setViewTab] = useState<ViewTab>('slots');
+  const activeView: MenuView = dyeOpen ? 'dye' : viewTab;
+  // Picking any real view leaves the dye station.
+  useEffect(() => { setDyeOpen(false); setDyeCompare(false); }, [viewTab]);
   // A banner the visitor just tried on from the announcement floats to the top of its list.
   const [pinnedBanner, setPinnedBanner] = useState<string | null>(null);
   // Crate chip filter: limits the closet rails and the sale cards to one crate.
@@ -1812,11 +1806,6 @@ export default function PlaygroundIsland() {
         unreleased={unreleasedSummary}
         activeBannerId={crateFilter}
         hairCol={look.hairCol}
-        wornItems={leftRailWornItems}
-        lockedSlots={lockedSlots}
-        dyedIds={dyedIds}
-        dye={wearingDye}
-        onDye={openDye}
         onSelectBanner={(bannerId) => {
           setCrateFilter(bannerId);
           setCatSec(null);
@@ -1832,13 +1821,6 @@ export default function PlaygroundIsland() {
         onWearItem={(id, sub, isHair) => {
           wearItemById(id, isHair ? 'Hair' : sub);
         }}
-        onRemoveEquip={(id, sub) => {
-          wearItemById(id, sub);
-        }}
-        onToggleLock={toggleLockSlot}
-        onUnlockAll={unlockAllSlots}
-        onClearEquips={() => { saveUndo(); setLook((l) => ({ ...l, items: {} })); }}
-        onOpenSlot={openSlotFromWearing}
         onGoHome={goHome}
       />
       <div id="stage" className={[comparing && 'comparing'].filter(Boolean).join(' ') || undefined}>
@@ -2088,20 +2070,20 @@ export default function PlaygroundIsland() {
                       onClick={() => setViewMenuOpen((v) => !v)}
                       aria-expanded={viewMenuOpen}
                       aria-haspopup="menu"
-                      aria-label={`View: ${VIEW_OPTIONS[viewTab].label}. Tap to switch.`}
+                      aria-label={`View: ${VIEW_OPTIONS[activeView].label}. Tap to switch.`}
                       title="Switch view: Closet, Limited Shop, Crates, Styles"
                     >
-                      <span className="view-btn-icon">{VIEW_OPTIONS[viewTab].icon}</span>
-                      <span className="view-btn-label">{VIEW_OPTIONS[viewTab].shortLabel}</span>
+                      <span className="view-btn-icon">{VIEW_OPTIONS[activeView].icon}</span>
+                      <span className="view-btn-label">{VIEW_OPTIONS[activeView].shortLabel}</span>
                       <svg className="view-btn-caret" viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                         <path d="m2.5 4.5 3.5 3.5 3.5-3.5" />
                       </svg>
                     </button>
                   )}
                 >
-                  {(Object.keys(VIEW_OPTIONS) as ViewTab[]).filter((tab) => !(isDesktop3Col && tab === 'wearing')).map((tab) => {
+                  {(Object.keys(VIEW_OPTIONS) as MenuView[]).map((tab) => {
                     const opt = VIEW_OPTIONS[tab];
-                    const isSelected = viewTab === tab;
+                    const isSelected = activeView === tab;
                     return (
                       <button
                         key={tab}
@@ -2109,7 +2091,8 @@ export default function PlaygroundIsland() {
                         role="menuitem"
                         className={`view-menu-option ${isSelected ? 'selected' : ''}`}
                         onClick={() => {
-                          setViewTab(tab);
+                          if (tab === 'dye') openDye();
+                          else { setDyeOpen(false); setDyeCompare(false); setViewTab(tab); }
                           setViewMenuOpen(false);
                         }}
                       >
@@ -2127,7 +2110,7 @@ export default function PlaygroundIsland() {
                     );
                   })}
                 </Popover>
-                {viewTab !== 'slots' && viewTab !== 'outfits' && viewTab !== 'wearing' && (
+                {activeView !== 'slots' && activeView !== 'outfits' && activeView !== 'wearing' && activeView !== 'dye' && (
                   <button
                     type="button"
                     className={`rail-head-btn sort-btn ${bannerSort}`}
@@ -2147,7 +2130,7 @@ export default function PlaygroundIsland() {
           )}
         </div>
 
-        {viewTab === 'slots' ? (
+        {activeView === 'slots' ? (
           <>
             {crateBar}
             <div id="slot-list" role="list" aria-label="Equipped items, head to feet">
@@ -2315,7 +2298,7 @@ export default function PlaygroundIsland() {
               })}
             </div>
           </>
-        ) : viewTab === 'wearing' ? (
+        ) : activeView === 'wearing' || activeView === 'dye' ? (
           <div id="wearing-scroll">
             <WearingPanel
               wornItems={leftRailWornItems}
