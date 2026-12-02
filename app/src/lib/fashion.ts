@@ -100,6 +100,7 @@ export type SectionId =
   | 'mystery-crate'
   | 'mystery-crate-2'
   | 'mystery-crate-3'
+  | 'mystery-crate-4'
   | 'black-friday-crate'
   | 'halloween-crate'
   | 'aurora-crate'
@@ -321,6 +322,7 @@ export function stanceForWeapon(sub: string | undefined, currentAnim: string): {
 /** Banner/group sort for equip drawers: live NX first (newest/urgent first),
  *  past NX rotations next, unreleased NX next, and regular classic job equips last. */
 export const GROUP_RANK: Record<string, number> = {
+  'mystery-crate-4': 0,
   'black-friday-crate': 0,
   'mystery-crate-3': 1,
   'cover-10day': 2,
@@ -353,6 +355,7 @@ export const GROUP_SHORT: Record<string, string> = {
   'mystery-crate': 'Mystery',
   'mystery-crate-2': 'Mystery',
   'mystery-crate-3': 'Mystery',
+  'mystery-crate-4': 'Mystery',
   'black-friday-crate': 'Black Friday',
   'halloween-crate': 'Halloween',
   'aurora-crate': 'Aurora',
