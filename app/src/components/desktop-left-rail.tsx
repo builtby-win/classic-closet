@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { iconFallbackURL, iconURL } from '../lib/fashion';
 import { bannerPhase, groupBanners } from '../lib/banner-nav';
 import WearingPanel from './wearing-panel';
+import type { WearingDye } from './dye-station';
 
 type ItemSex = 'm' | 'f' | 'u';
 
@@ -60,6 +61,8 @@ export function DesktopLeftRail(props: {
   wornItems: LeftRailWornItem[];
   lockedSlots: ReadonlySet<string>;
   dyedIds?: ReadonlySet<number>;
+  dye?: WearingDye;
+  onDye?: (id?: number) => void;
   onSelectBanner: (bannerId: string | null) => void;
   onTrySet: (bannerId: string, items: Array<{ id: number; isHair?: boolean; sub: string; sex?: ItemSex }>) => void;
   onWearItem: (id: number, sub: string, isHair?: boolean) => void;
@@ -74,6 +77,11 @@ export function DesktopLeftRail(props: {
   const [dropTab, setDropTab] = useState<'live' | 'upcoming' | 'past'>('live');
 
   const { live: liveCards, upcoming: upcomingCards, past: pastCards } = groupBanners(props.bannerCards);
+
+  // Opening the dye station reveals the Wearing list it lives in.
+  useEffect(() => {
+    if (props.dye?.open) setMode('wearing');
+  }, [props.dye?.open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A filter picked from the right-hand chip bar must reveal its card here.
   useEffect(() => {
@@ -282,6 +290,8 @@ export function DesktopLeftRail(props: {
             wornItems={props.wornItems}
             lockedSlots={props.lockedSlots}
             dyedIds={props.dyedIds}
+            dye={props.dye}
+            onDye={props.onDye}
             onToggleLock={props.onToggleLock}
             onUnlockAll={props.onUnlockAll}
             onRemoveEquip={props.onRemoveEquip}

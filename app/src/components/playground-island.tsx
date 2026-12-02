@@ -60,8 +60,8 @@ import LayeredCharacterCanvas from './layered-character-canvas';
 import GamePad from './game-pad';
 import DropModal, { type DropEntry } from './drop-modal';
 import WieldPicker, { WeaponGroupFilter } from './wield-picker';
-import DyeStation from './dye-station';
-import type { Dye } from '../lib/dye';
+import type { WearingDye } from './dye-station';
+import { rollDye, type Dye } from '../lib/dye';
 import { announcements, attainableNow, dropInfo, formatHM, loadSeen, saveSeen, unseen } from '../lib/drops';
 import { autoSwipeLevel } from '../lib/afterimage';
 import { PlayController, PLAY_POSES, SPRITE_CANVAS } from '../lib/play-controller';
@@ -243,8 +243,21 @@ export default function PlaygroundIsland() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [dyeOpen, setDyeOpen] = useState(false);
   const [dyeCompare, setDyeCompare] = useState(false);
+  const [dyeTarget, setDyeTarget] = useState<number | null>(null);
+  const [isDesktop3Col, setIsDesktop3Col] = useState(false);
   const [emoteOpen, setEmoteOpen] = useState(false);
   const emoteSprites = useEmoteSprites(look.face);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1180px)');
+    const sync = () => {
+      setIsDesktop3Col(mq.matches);
+      if (mq.matches) setViewTab((v) => (v === 'wearing' ? 'slots' : v));
+    };
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
   const [controller, setController] = useState<PlayController | null>(null);
   const lookRef = useRef(look);
   lookRef.current = look;
@@ -288,6 +301,14 @@ export default function PlaygroundIsland() {
 
   const patch = useCallback((p: Partial<Look>) => {
     setLook((l) => ({ ...l, ...p }));
+  }, []);
+
+  const openDye = useCallback((id?: number) => {
+    setSettingsOpen(false);
+    // From 1180px the dye station lives in the left rail; below that it takes over the sheet's Wearing tab.
+    if (!window.matchMedia('(min-width: 1180px)').matches) setViewTab('wearing');
+    if (id != null) setDyeTarget(id);
+    setDyeOpen(true);
   }, []);
 
   const setDye = useCallback((id: number, dye: Dye | null) => {
@@ -1772,6 +1793,18 @@ export default function PlaygroundIsland() {
             : '10-Day Covers · 700–1,200 NX');
   }, [catSec]);
 
+  const wearingDye: WearingDye = {
+    open: dyeOpen,
+    ids: new Set(wornEquipList.flatMap((e) => (e.id != null && e.meta ? [e.id] : []))),
+    dyes: look.dyes,
+    selectedId: dyeTarget,
+    onSelect: setDyeTarget,
+    onChange: setDye,
+    onRollAll: () => wornEquipList.forEach((e) => { if (e.id != null && e.meta) setDye(e.id, rollDye()); }),
+    onCompare: setDyeCompare,
+    onClose: () => { setDyeOpen(false); setDyeCompare(false); },
+  };
+
   return (
     <div ref={rootRef} className={'mf' + (controller ? ' playing' : '')}>
       <DesktopLeftRail
@@ -1782,6 +1815,8 @@ export default function PlaygroundIsland() {
         wornItems={leftRailWornItems}
         lockedSlots={lockedSlots}
         dyedIds={dyedIds}
+        dye={wearingDye}
+        onDye={openDye}
         onSelectBanner={(bannerId) => {
           setCrateFilter(bannerId);
           setCatSec(null);
@@ -1806,7 +1841,7 @@ export default function PlaygroundIsland() {
         onOpenSlot={openSlotFromWearing}
         onGoHome={goHome}
       />
-      <div id="stage" className={[comparing && 'comparing', dyeOpen && 'dyeing'].filter(Boolean).join(' ') || undefined}>
+      <div id="stage" className={[comparing && 'comparing'].filter(Boolean).join(' ') || undefined}>
         <div id="controls">
           <div className="controls-left">
             <button id="avatar" onClick={() => setSettingsOpen(v => !v)} aria-label="Edit character" aria-expanded={settingsOpen} aria-controls="settings"><canvas ref={avatarRef} width={AVATAR_PX} height={AVATAR_PX} aria-hidden="true" /></button>
@@ -1888,9 +1923,9 @@ export default function PlaygroundIsland() {
                     aria-haspopup="true" aria-label="Face emotes" title="Face emotes">
                     {emoteSprites[look.emote ?? PREVIEW_EMOTE] && <img src={emoteSprites[look.emote ?? PREVIEW_EMOTE]} alt="" draggable={false} />}
                   </button>
-                  <button type="button" className={'pg-toggle pg-tool-btn' + (dyeOpen ? ' on' : hasWornDye ? ' has-dot' : '')} onClick={() => { setSettingsOpen(false); setDyeOpen((v) => !v); }}
+                  <button type="button" className={'pg-toggle pg-tool-btn' + (dyeOpen ? ' on' : hasWornDye ? ' has-dot' : '')} onClick={() => { if (dyeOpen) { setDyeOpen(false); setDyeCompare(false); } else openDye(); }}
                     aria-pressed={dyeOpen} aria-label="Dye station" title="Dye worn items">
-                    <Icon name="dye" />
+                    <Icon name="dye" /><span className="pg-tool-label">Dye</span>
                   </button>
                   <button type="button" className="pg-toggle pg-tool-btn" onClick={() => { setSettingsOpen(false); setExportOpen(true); }}
                     aria-label="Export PNG or outfit card" title="Export PNG or outfit card">
@@ -1951,6 +1986,7 @@ export default function PlaygroundIsland() {
         <div id="settings" role="dialog" aria-label="My character">
           <header className="settings-head">
             <h2>My character</h2>
+            <button type="button" className="settings-close" onClick={() => setSettingsOpen(false)} aria-label="Close character settings">×</button>
           </header>
           {unattainableWorn.length > 0 && <div className="worn-alert">
             {unattainableWorn.map(w => `${w.meta.name}: ${formatAttainableInfo(CATALOG, w.id).statusText}`).join(' · ')}
@@ -1975,9 +2011,11 @@ export default function PlaygroundIsland() {
               <select value={look.anim} onChange={(e) => patch({ anim: e.target.value, frame: 0 })} aria-label="Pose">
                 {poses.map((p) => <option key={p.anim} value={p.anim}>{p.label}</option>)}
               </select>
-              <button onClick={() => patch({ frame: Math.max(0, look.frame - 1) })} aria-label="Previous frame">‹</button>
-              <span className="frame-num">{Number.isFinite(frameCount) ? `Frame ${look.frame + 1}/${frameCount}` : `Frame ${look.frame + 1}`}</span>
-              <button onClick={() => patch({ frame: Math.min(maxFrame, look.frame + 1) })} aria-label="Next frame">›</button>
+              <div className="frame-stepper" role="group" aria-label="Animation frame">
+                <button type="button" onClick={() => patch({ frame: Math.max(0, look.frame - 1) })} disabled={look.frame <= 0} aria-label="Previous frame">‹</button>
+                <span className="frame-num">{Number.isFinite(frameCount) ? `${look.frame + 1} / ${frameCount}` : `#${look.frame + 1}`}</span>
+                <button type="button" onClick={() => patch({ frame: Math.min(maxFrame, look.frame + 1) })} disabled={look.frame >= maxFrame} aria-label="Next frame">›</button>
+              </div>
             </div>
             <div className="setrow">
               <span>emote</span>
@@ -1994,7 +2032,7 @@ export default function PlaygroundIsland() {
           </section>
           <details className="set-card randomizer-options">
             <summary>Randomizer options</summary>
-            <div className="randomizer-slots">
+            <div className="randomizer-toggle">
               <label><input type="checkbox" checked={nxOnly} onChange={e => setNxOnly(e.target.checked)} /> NX outfit + classic weapon</label>
             </div>
             <div className="randomizer-slots">
@@ -2011,17 +2049,8 @@ export default function PlaygroundIsland() {
         </div>
     )}
 
-    <div id="rail" ref={railRef} onMouseOver={handleRailMouseOver} onMouseLeave={handleRailMouseLeave}>
+    <div id="rail" ref={railRef}>
       <div id="rail-grip" aria-hidden="true"><span /><small>Drag down to play</small></div>
-      {dyeOpen && (
-        <DyeStation
-          slots={wornEquipList.flatMap((e) => (e.id != null && e.meta ? [{ slot: e.slot, id: e.id, name: e.meta.name }] : []))}
-          dyes={look.dyes}
-          onChange={setDye}
-          onCompare={setDyeCompare}
-          onClose={() => { setDyeOpen(false); setDyeCompare(false); }}
-        />
-      )}
         <div id="rail-head">
           {searchScope === 'all' ? (
             <div className="head-search" role="search">
@@ -2070,7 +2099,7 @@ export default function PlaygroundIsland() {
                     </button>
                   )}
                 >
-                  {(Object.keys(VIEW_OPTIONS) as ViewTab[]).map((tab) => {
+                  {(Object.keys(VIEW_OPTIONS) as ViewTab[]).filter((tab) => !(isDesktop3Col && tab === 'wearing')).map((tab) => {
                     const opt = VIEW_OPTIONS[tab];
                     const isSelected = viewTab === tab;
                     return (
@@ -2241,8 +2270,6 @@ export default function PlaygroundIsland() {
                               <Tile
                                 key={row.id}
                                 mini
-                                hoverId={row.id}
-                                hoverKind="hair"
                                 on={Math.floor(look.hair / 10) === row.id}
                                 img={iconURL(row.id * 10 + look.hairCol)}
                                 label={meta.name}
@@ -2263,8 +2290,6 @@ export default function PlaygroundIsland() {
                             <Tile
                               key={row.id}
                               mini
-                              hoverId={row.id}
-                              hoverKind="item"
                               on={worn}
                               img={iconURL(faceId)}
                               label={item.name}
@@ -2296,7 +2321,9 @@ export default function PlaygroundIsland() {
               wornItems={leftRailWornItems}
               lockedSlots={lockedSlots}
               dyedIds={dyedIds}
-              onToggleLock={toggleLockSlot}
+              dye={wearingDye}
+              onDye={openDye}
+                    onToggleLock={toggleLockSlot}
               onUnlockAll={unlockAllSlots}
               onRemoveEquip={(id, sub) => wearItemById(id, sub)}
               onClearEquips={() => { saveUndo(); setLook((l) => ({ ...l, items: {} })); }}
@@ -2513,8 +2540,6 @@ export default function PlaygroundIsland() {
                       return (
                         <Tile
                           key={item.id}
-                          hoverId={item.id}
-                          hoverKind={isHair ? 'hair' : 'item'}
                           on={worn}
                           img={img}
                           label={item.name}
@@ -2622,8 +2647,6 @@ export default function PlaygroundIsland() {
                           return (
                             <Tile
                               key={row.id}
-                              hoverId={row.id}
-                              hoverKind="hair"
                               on={Math.floor(look.hair / 10) === row.id}
                               img={iconURL(row.id * 10 + look.hairCol)}
                               label={styleMeta.name}
@@ -2649,8 +2672,6 @@ export default function PlaygroundIsland() {
                         return (
                           <Tile
                             key={row.id}
-                            hoverId={row.id}
-                            hoverKind="item"
                             on={worn}
                             img={iconURL(faceId)}
                             label={item.name}
@@ -2699,8 +2720,6 @@ export default function PlaygroundIsland() {
                         return (
                           <Tile
                             key={row.id}
-                            hoverId={row.id}
-                            hoverKind="item"
                             on={worn}
                             img={iconURL(row.id)}
                             label={item.name}
@@ -2736,8 +2755,6 @@ export default function PlaygroundIsland() {
                   return (
                     <Tile
                       key={row.id}
-                      hoverId={row.id}
-                      hoverKind="item"
                       on={worn}
                       img={iconURL(faceId)}
                       label={item.name}
@@ -2930,8 +2947,6 @@ function Tile(props: {
   rateBadge?: string;
   slotTag?: string;
   gender?: 'm' | 'f' | 'u';
-  hoverId?: number;
-  hoverKind?: 'item' | 'hair';
   onClick: () => void;
 }) {
   const jobLabel = props.equipInfo;
@@ -2962,8 +2977,6 @@ function Tile(props: {
     <button
       type="button"
       aria-pressed={props.on}
-      data-hover-id={props.hoverId}
-      data-hover-kind={props.hoverKind}
       aria-label={
         props.mismatched && props.mismatchJob
           ? `${props.label} (switches class to ${props.mismatchJob})`
@@ -2976,7 +2989,7 @@ function Tile(props: {
             ? `${props.label} · Male`
             : props.gender === 'f'
               ? `${props.label} · Female`
-              : undefined
+              : props.label || undefined
       }
       className={'tile' + (props.mini ? ' mini' : '') + (props.on ? ' on' : '') + (isUnreleased ? ' unreleased' : '') + (notAttainable ? ' not-attainable' : '') + (props.mismatched ? ' mismatch' : '')}
       onClick={props.onClick}

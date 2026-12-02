@@ -122,3 +122,8 @@ export function dyedSprite(image: HTMLImageElement, dye: Dye): HTMLCanvasElement
   if (!canvas) byDye.set(key, (canvas = dyeImage(image, dye)));
   return canvas;
 }
+
+/** Approximate CSS color for a dye, for swatches. */
+export function dyeSwatch(dye: Dye): string {
+  return `hsl(${(dye.tone + 360) % 360} ${Math.round(55 + dye.chroma * 0.4)}% ${Math.round(50 + dye.brightness * 0.3)}%)`;
+}
