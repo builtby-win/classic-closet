@@ -14,7 +14,7 @@
   --radius: 16px;
   --radius-sm: 12px;
 }
-.mf, .mf * { box-sizing: border-box; margin: 0; padding: 0; }
+:where(.mf, .mf *) { box-sizing: border-box; margin: 0; padding: 0; }
 .mf {
   background: var(--bg);
   color: var(--txt);
@@ -615,8 +615,10 @@
   border-radius: 999px;
   background: var(--surface-2);
   color: var(--txt);
-  font: 600 13px/1 inherit;
   font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
   cursor: pointer;
   flex: none;
   transition: background 0.15s, border-color 0.15s, transform 0.15s;
