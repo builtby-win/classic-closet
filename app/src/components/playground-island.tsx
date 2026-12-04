@@ -41,9 +41,11 @@ import {
   wieldForGroup,
   weaponVariant,
   wieldChoice,
+  wieldLabel,
   resolveWield,
   wieldOptions,
   oneHandedWield,
+  WEAPON_GROUPS,
   RANDOM_EQUIP_SLOTS,
   type BannerMeta,
   type ItemMeta,
@@ -248,6 +250,9 @@ export default function PlaygroundIsland() {
   const [dyeCompare, setDyeCompare] = useState(false);
   const [dyeTarget, setDyeTarget] = useState<number | null>(null);
   const [emoteOpen, setEmoteOpen] = useState(false);
+  const [stanceMenuOpen, setStanceMenuOpen] = useState(false);
+  const [weaponMenuOpen, setWeaponMenuOpen] = useState(false);
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const emoteSprites = useEmoteSprites(look.face);
 
   const [controller, setController] = useState<PlayController | null>(null);
@@ -1787,6 +1792,13 @@ export default function PlaygroundIsland() {
             : '10-Day Covers · 700–1,200 NX');
   }, [catSec]);
 
+  const wornWeapon = getItem(CATALOG, look.items.Weapon);
+  const currentWeaponSub = weaponSubOf(wornWeapon, look.wield);
+  const currentWieldOptions = wieldOptions(wornWeapon);
+  const currentWield = wieldChoice(wornWeapon, look.wield);
+  const currentPoseLabel = poses.find((p) => p.anim === look.anim)?.label ?? look.anim;
+  const currentWeaponLabel = currentWeaponSub ? wieldLabel(currentWeaponSub) : 'No weapon';
+
   const wearingDye: WearingDye = {
     open: dyeOpen,
     ids: new Set(wornEquipList.flatMap((e) => (e.id != null && e.meta ? [e.id] : []))),
@@ -1839,31 +1851,95 @@ export default function PlaygroundIsland() {
             )}
           </div>
           <div className="controls-right">
-            <div id="gender-toggle" className="gender-toggle" role="group" aria-label="Character gender">
+            <div id="gender-toggle" className="gender-toggle compact" role="group" aria-label="Character gender">
               <button
                 type="button"
                 className={`gender-toggle-btn m ${look.sex === 'm' ? 'active' : ''}`}
                 onClick={() => setSex('m')}
                 aria-pressed={look.sex === 'm'}
+                aria-label="Male"
                 title="Switch to Male character and items"
               >
                 <GenderIcon sex="m" />
-                <span className="gender-label">Male</span>
               </button>
               <button
                 type="button"
                 className={`gender-toggle-btn f ${look.sex === 'f' ? 'active' : ''}`}
                 onClick={() => setSex('f')}
                 aria-pressed={look.sex === 'f'}
+                aria-label="Female"
                 title="Switch to Female character and items"
               >
                 <GenderIcon sex="f" />
-                <span className="gender-label">Female</span>
               </button>
             </div>
-            <button id="share" className="labeled-btn" onClick={shareLook} aria-label="Share this look" title={shared ? 'Shared!' : copied ? 'Link copied!' : 'Share this look'}><Icon name={copied || shared ? 'check' : 'share'} /><span>{copied || shared ? 'Copied' : 'Share'}</span></button>
             <button id="play" className="labeled-btn" onClick={() => controller ? stopPlay() : startPlay()} aria-label={controller ? 'Back to closet' : 'Move your character'} aria-pressed={!!controller} title="Move your character"><Icon name="play" /><span>{controller ? 'Closet' : 'Play'}</span></button>
-            <button id="shuffle" className={'labeled-btn' + (lockedSlots.size > 0 ? ' has-locks' : '')} onClick={() => { saveUndo(); setLook((cur) => randomLookWithLocks(cur, lockedSlots, Math.random, excludedSlots, nxOnly, job === 'All' ? 'Beginner' : job)); }} aria-label="Randomize outfit" title={lockedSlots.size > 0 ? `Randomize unlocked slots (${lockedSlots.size} locked)` : 'Randomize outfit'}><Icon name="shuffle" /><span>{lockedSlots.size > 0 ? `Random · 🔒${lockedSlots.size}` : 'Random'}</span></button>
+            <button id="share" className="labeled-btn" onClick={shareLook} aria-label="Share this look" title={shared ? 'Shared!' : copied ? 'Link copied!' : 'Share this look'}><Icon name={copied || shared ? 'check' : 'share'} /><span>{copied || shared ? 'Copied' : 'Share'}</span></button>
+            {!controller && (
+              <Popover
+                open={moreMenuOpen}
+                onOpenChange={setMoreMenuOpen}
+                placement="bottom-end"
+                className="stage-popover"
+                role="menu"
+                trigger={(ref) => (
+                  <button
+                    ref={ref}
+                    type="button"
+                    id="more-menu"
+                    className={'icon-button labeled-btn stage-menu-btn' + (comparing ? ' on' : '')}
+                    onClick={() => setMoreMenuOpen((v) => !v)}
+                    aria-expanded={moreMenuOpen}
+                    aria-haspopup="menu"
+                    aria-label="More tools"
+                    title="More tools: Randomize, Export, Compare"
+                  >
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                      <path d="M4 7h16M4 12h16M4 17h16" />
+                    </svg>
+                  </button>
+                )}
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="stage-pop-item"
+                  onClick={() => {
+                    saveUndo();
+                    setLook((cur) => randomLookWithLocks(cur, lockedSlots, Math.random, excludedSlots, nxOnly, job === 'All' ? 'Beginner' : job));
+                    setMoreMenuOpen(false);
+                  }}
+                >
+                  <Icon name="shuffle" />
+                  <span>{lockedSlots.size > 0 ? `Randomize · 🔒${lockedSlots.size}` : 'Randomize outfit'}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="stage-pop-item"
+                  onClick={() => {
+                    setSettingsOpen(false);
+                    setExportOpen(true);
+                    setMoreMenuOpen(false);
+                  }}
+                >
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+                  <span>Export PNG / Card</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={'stage-pop-item' + (comparing ? ' active' : '')}
+                  onClick={() => {
+                    toggleCompare();
+                    setMoreMenuOpen(false);
+                  }}
+                >
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5" /><path d="M12 4v16" /><path d="m9 9.5-2.5 2.5L9 14.5" /><path d="m15 9.5 2.5 2.5-2.5 2.5" /></svg>
+                  <span>{comparing ? 'Leave compare' : 'Compare outfits'}</span>
+                </button>
+              </Popover>
+            )}
           </div>
         </div>
         <div id="canvas">
@@ -1899,41 +1975,176 @@ export default function PlaygroundIsland() {
           )}
           {!controller && (
             <div className="pg-bar">
-              {!comparing && (
+              {comparing ? (
+                <button type="button" className="dock-pill on" onClick={toggleCompare} aria-pressed={true}>
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5" /><path d="M12 4v16" /></svg>
+                  <span>Leave compare</span>
+                </button>
+              ) : (
                 <>
-                  <button type="button" className={'pg-toggle pg-emote-btn' + (look.emote ? ' has-emote' : '')} onClick={() => setEmoteOpen(true)}
-                    aria-haspopup="true" aria-label="Face emotes" title="Face emotes">
+                  <Popover
+                    open={stanceMenuOpen}
+                    onOpenChange={setStanceMenuOpen}
+                    placement="top"
+                    className="stage-popover"
+                    role="menu"
+                    trigger={(ref) => (
+                      <button
+                        ref={ref}
+                        type="button"
+                        className={'dock-pill' + (stanceMenuOpen ? ' open' : '')}
+                        onClick={() => { setWeaponMenuOpen(false); setStanceMenuOpen((v) => !v); }}
+                        aria-expanded={stanceMenuOpen}
+                        aria-haspopup="menu"
+                        aria-label={`Stance: ${currentPoseLabel}`}
+                        title="Change character stance and frame"
+                      >
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <circle cx="12" cy="5" r="2.2" />
+                          <path d="M9 10h6l1 5-2 6m-4-6-2 6" />
+                        </svg>
+                        <span>{currentPoseLabel}</span>
+                        <svg className="dock-caret" viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" /></svg>
+                      </button>
+                    )}
+                  >
+                    <div className="stage-pop-label">Stance</div>
+                    <div className="stage-pop-list">
+                      {poses.map((p) => (
+                        <button
+                          key={p.anim}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={look.anim === p.anim}
+                          className={'stage-pop-item' + (look.anim === p.anim ? ' active' : '')}
+                          onClick={() => { patch({ anim: p.anim, frame: 0 }); setStanceMenuOpen(false); }}
+                        >
+                          <span>{p.label}</span>
+                          {look.anim === p.anim && <Icon name="check" />}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="stage-pop-frame" role="group" aria-label="Animation frame">
+                      <span>Frame</span>
+                      <div className="frame-stepper">
+                        <button type="button" onClick={() => patch({ frame: Math.max(0, look.frame - 1) })} disabled={look.frame <= 0} aria-label="Previous frame">‹</button>
+                        <span className="frame-num">{Number.isFinite(frameCount) ? `${look.frame + 1} / ${frameCount}` : `#${look.frame + 1}`}</span>
+                        <button type="button" onClick={() => patch({ frame: Math.min(maxFrame, look.frame + 1) })} disabled={look.frame >= maxFrame} aria-label="Next frame">›</button>
+                      </div>
+                    </div>
+                  </Popover>
+
+                  <Popover
+                    open={weaponMenuOpen}
+                    onOpenChange={setWeaponMenuOpen}
+                    placement="top"
+                    className="stage-popover"
+                    role="menu"
+                    trigger={(ref) => (
+                      <button
+                        ref={ref}
+                        type="button"
+                        className={'dock-pill' + (weaponMenuOpen ? ' open' : '')}
+                        onClick={() => { setStanceMenuOpen(false); setWeaponMenuOpen((v) => !v); }}
+                        aria-expanded={weaponMenuOpen}
+                        aria-haspopup="menu"
+                        aria-label={`Weapon type: ${currentWeaponLabel}`}
+                        title="Switch weapon type or wield stance"
+                      >
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M14.5 17.5 3 6V3h3l11.5 11.5" />
+                          <path d="M13 19l6-6" />
+                          <path d="M16 16l4 4" />
+                          <path d="M19 21l2-2" />
+                        </svg>
+                        <span>{currentWeaponLabel}</span>
+                        <svg className="dock-caret" viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" /></svg>
+                      </button>
+                    )}
+                  >
+                    {currentWieldOptions.length > 1 && (
+                      <>
+                        <div className="stage-pop-label">Wield current skin as</div>
+                        <div className="stage-pop-list">
+                          {currentWieldOptions.map((choice) => (
+                            <button
+                              key={choice}
+                              type="button"
+                              role="menuitemradio"
+                              aria-checked={currentWield === choice}
+                              className={'stage-pop-item' + (currentWield === choice ? ' active' : '')}
+                              onClick={() => { chooseWield(choice); setWeaponMenuOpen(false); }}
+                            >
+                              <span>{wieldLabel(choice)}</span>
+                              {currentWield === choice && <Icon name="check" />}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="stage-pop-sep" />
+                      </>
+                    )}
+                    <div className="stage-pop-label">Weapon type</div>
+                    <div className="stage-pop-list">
+                      {WEAPON_GROUPS.map((group) => (
+                        <button
+                          key={group.id}
+                          type="button"
+                          role="menuitem"
+                          className={'stage-pop-item' + (weaponGroup === group.id ? ' active' : '')}
+                          onClick={() => {
+                            chooseWeaponGroup(group.id);
+                            setDyeOpen(false);
+                            setViewTab('slots');
+                            setCatSec('Weapon');
+                            setWeaponMenuOpen(false);
+                          }}
+                        >
+                          <span>{group.label}</span>
+                          {weaponGroup === group.id && <Icon name="check" />}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="stage-pop-sep" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="stage-pop-item stage-pop-foot"
+                      onClick={() => {
+                        setWeaponGroup(null);
+                        setDyeOpen(false);
+                        setViewTab('slots');
+                        setCatSec('Weapon');
+                        setWeaponMenuOpen(false);
+                      }}
+                    >
+                      <span>Browse all weapons →</span>
+                    </button>
+                  </Popover>
+
+                  <button
+                    type="button"
+                    className={'dock-pill dye-pill' + (dyeOpen ? ' on' : hasWornDye ? ' has-dot' : '')}
+                    onClick={() => { if (dyeOpen) { setDyeOpen(false); setDyeCompare(false); } else openDye(); }}
+                    aria-pressed={dyeOpen}
+                    aria-label="Dye station"
+                    title="Dye worn items"
+                  >
+                    <span className="dye-wheel" aria-hidden="true" />
+                    <span>Dye</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className={'pg-toggle pg-emote-btn' + (look.emote ? ' has-emote' : '')}
+                    onClick={() => setEmoteOpen(true)}
+                    aria-haspopup="true"
+                    aria-label="Face emotes"
+                    title="Face emotes"
+                  >
                     {emoteSprites[look.emote ?? PREVIEW_EMOTE] && <img src={emoteSprites[look.emote ?? PREVIEW_EMOTE]} alt="" draggable={false} />}
-                  </button>
-                  <button type="button" className={'pg-toggle pg-tool-btn' + (dyeOpen ? ' on' : hasWornDye ? ' has-dot' : '')} onClick={() => { if (dyeOpen) { setDyeOpen(false); setDyeCompare(false); } else openDye(); }}
-                    aria-pressed={dyeOpen} aria-label="Dye station" title="Dye worn items">
-                    <Icon name="dye" /><span className="pg-tool-label">Dye</span>
-                  </button>
-                  <button type="button" className="pg-toggle pg-tool-btn" onClick={() => { setSettingsOpen(false); setExportOpen(true); }}
-                    aria-label="Export PNG or outfit card" title="Export PNG or outfit card">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
                   </button>
                 </>
               )}
-              {recents.length > 0 && (
-                <div className="pg-recent" role="toolbar" aria-label="Recently changed items">
-                  {recents.map((id) => {
-                    const meta = getItem(CATALOG, id);
-                    const worn = Object.values(look.items).includes(id);
-                    return (
-                      <button key={id} type="button" className={worn ? 'worn' : undefined} aria-pressed={worn} title={meta?.name ?? `#${id}`}
-                        aria-label={`${worn ? 'Wearing' : 'Wear'} ${meta?.name ?? id}`}
-                        onClick={() => { if (!worn && meta) wearItemById(id, meta.sub); }}>
-                        <img src={iconURL(id)} alt="" draggable={false} onError={(e) => { const next = iconFallbackURL(e.currentTarget.src); if (next) e.currentTarget.src = next; else e.currentTarget.style.visibility = 'hidden'; }} />
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-              <button type="button" className={'pg-toggle' + (comparing ? ' on' : '')} onClick={toggleCompare} aria-pressed={comparing}
-                aria-label="Compare outfits" title={comparing ? 'Leave compare' : 'Pin this outfit and try others beside it'}>
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5" /><path d="M12 4v16" /><path d="m9 9.5-2.5 2.5L9 14.5" /><path d="m15 9.5 2.5 2.5-2.5 2.5" /></svg>
-              </button>
             </div>
           )}
           {emoteOpen && !comparing && !controller && (

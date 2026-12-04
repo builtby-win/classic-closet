@@ -12,15 +12,13 @@ input.name-tag.editing { width: 150px; border: 1px solid var(--accent); font-fam
 .pg-save.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 .pg-save svg { flex: none; }
 
-/* Bottom of the viewer: recently changed items on the left, Compare on the right. */
-.pg-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; align-items: center; gap: 10px; pointer-events: none; }
+/* Bottom of the viewer: Stance → Weapon → Dye → Face dock. */
+.pg-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 7px; pointer-events: none; }
 .pg-bar > * { pointer-events: auto; }
-.pg-bar:not(:has(.pg-recent)) { justify-content: center; }
-.pg-bar:not(:has(.pg-recent)) .pg-toggle { margin-left: 0; }
+.pg-bar .pg-toggle { margin-left: 0; }
 @media (min-width: 900px) { .pg-bar { bottom: -16px; } }
 /* The phone stage is short: let the bar use the stage's bottom padding so it clears the name row. */
-/* On phones the bar spans the full stage width so Compare hugs the bottom-right corner, not the canvas edge. */
-@media (max-width: 899px) { .pg-bar { bottom: -12px; left: calc(50% - 50vw + 12px); right: calc(50% - 50vw + 12px); } }
+@media (max-width: 899px) { .pg-bar { bottom: -12px; left: calc(50% - 50vw + 8px); right: calc(50% - 50vw + 8px); gap: 6px; } }
 .pg-recent { flex: 1 1 0; min-width: 0; display: flex; gap: 6px; padding: 2px; overflow-x: auto; scrollbar-width: none; }
 .pg-recent::-webkit-scrollbar { display: none; }
 .pg-recent button { flex: none; width: 34px; height: 34px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); line-height: 0; cursor: pointer; }
@@ -32,7 +30,7 @@ input.name-tag.editing { width: 150px; border: 1px solid var(--accent); font-fam
 .pg-toggle:active { transform: scale(0.95); }
 .pg-toggle.on { border-color: var(--accent); background: var(--accent); color: #1a1100; }
 /* Apply sits in the bar beside the toggle, so the panes keep the whole height above it. */
-.pg-apply { flex: none; margin-left: auto; height: 34px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--accent); color: #1a1100; font: 700 12px/1 inherit; font-family: inherit; cursor: pointer; transition: filter 0.15s ease, transform 0.15s ease; }
+.pg-apply { flex: none; margin-left: auto; height: 34px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--accent); color: #1a1100; font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1; cursor: pointer; transition: filter 0.15s ease, transform 0.15s ease; }
 .pg-apply + .pg-toggle { margin-left: 0; }
 .pg-apply:hover { filter: brightness(1.08); }
 .pg-apply:active { transform: scale(0.97); }
@@ -50,7 +48,7 @@ input.name-tag.editing { width: 150px; border: 1px solid var(--accent); font-fam
 .cmp-char { position: relative; margin: 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .cmp-char::before { content: ''; position: absolute; inset: 4% 6% 14%; border-radius: 50%; background: radial-gradient(circle, rgba(134,148,171,0.22) 0%, transparent 70%); }
 .oc-stage { position: relative; flex: 1 1 0; min-height: 0; width: 100%; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 6px 16px rgba(0,0,0,0.5)); }
-.cmp-label { position: absolute; top: 0; left: 0; font: 650 10px/1 inherit; font-family: inherit; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); pointer-events: none; }
+.cmp-label { position: absolute; top: 0; left: 0; font-family: inherit; font-size: 10px; font-weight: 650; line-height: 1; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); pointer-events: none; }
 
 /* ── Outfits view in the closet rail ── */
 #outfit-list { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); align-content: start; gap: 10px; padding: 14px 16px calc(20px + env(safe-area-inset-bottom)); scrollbar-width: thin; }
@@ -60,7 +58,7 @@ input.name-tag.editing { width: 150px; border: 1px solid var(--accent); font-fam
 .of-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
 .of-card.worn { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .of-main { border: 0; background: none; padding: 0; line-height: 0; cursor: pointer; }
-.of-name { max-width: 100%; border: 0; background: none; color: var(--txt); font: 600 11px/1.3 inherit; font-family: inherit; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; cursor: text; }
+.of-name { max-width: 100%; border: 0; background: none; color: var(--txt); font-family: inherit; font-size: 11px; font-weight: 600; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; cursor: text; }
 .of-name.editing { width: 100%; padding: 1px 4px; border: 1px solid var(--accent); border-radius: 5px; background: var(--surface); text-align: center; outline: none; }
 .of-actions { display: flex; gap: 6px; }
 .of-actions button { width: 28px; height: 26px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--dim); font-size: 12px; line-height: 1; cursor: pointer; }
@@ -87,7 +85,7 @@ input.name-tag.editing { width: 150px; border: 1px solid var(--accent); font-fam
 .emote-item[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent) inset; }
 .emote-item .sprite { display: grid; place-items: center; width: 100%; height: 34px; border-radius: 10px 10px 0 0; background: #e3ddcf; }
 .emote-item .sprite img { width: 44px; height: 28px; object-fit: contain; image-rendering: pixelated; }
-.emote-item .name { max-width: 100%; padding: 0 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 10px/1 inherit; font-family: inherit; opacity: 0.75; }
+.emote-item .name { max-width: 100%; padding: 0 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: inherit; font-size: 10px; font-weight: 600; line-height: 1; opacity: 0.75; }
 .emote-item.unreleased { border-style: dashed; }
 .emote-nav, .emote-close { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--txt); font-size: 16px; cursor: pointer; }
 .emote-nav:disabled { opacity: 0.35; cursor: default; }
@@ -159,7 +157,10 @@ input.name-tag.editing { width: 150px; border: 1px solid var(--accent); font-fam
     border: 0;
     background: none;
     color: var(--txt);
-    font: 700 15px/1.2 inherit;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
     letter-spacing: -0.02em;
     cursor: pointer;
     padding: 0;
@@ -184,7 +185,10 @@ input.name-tag.editing { width: 150px; border: 1px solid var(--accent); font-fam
     border: 0;
     background: transparent;
     color: var(--dim);
-    font: 600 12px/1 inherit;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
     padding: 8px 10px;
     border-radius: 7px;
     cursor: pointer;
@@ -222,7 +226,10 @@ input.name-tag.editing { width: 150px; border: 1px solid var(--accent); font-fam
     border: 1px solid var(--line);
     background: var(--surface-2);
     color: var(--dim);
-    font: 600 11.5px/1 inherit;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1;
     padding: 6px 11px;
     border-radius: 999px;
     cursor: pointer;
@@ -328,7 +335,10 @@ input.name-tag.editing { width: 150px; border: 1px solid var(--accent); font-fam
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--txt);
-    font: 600 11.5px/1 inherit;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1;
     padding: 8px 10px;
     border-radius: 9px;
     cursor: pointer;
@@ -343,7 +353,10 @@ input.name-tag.editing { width: 150px; border: 1px solid var(--accent); font-fam
     border: 0;
     background: var(--accent-soft);
     color: var(--accent);
-    font: 650 11.5px/1 inherit;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 650;
+    line-height: 1;
     padding: 8px 12px;
     border-radius: 9px;
     cursor: pointer;
@@ -411,20 +424,173 @@ input.name-tag.editing { width: 150px; border: 1px solid var(--accent); font-fam
 .history-btn:disabled { opacity: 0.3; cursor: default; }
 #shuffle.has-locks { border: 1px solid rgba(245, 166, 35, 0.45); background: var(--accent-soft); color: var(--accent); }
 
-/* ── Stage bottom bar: Dye & Export tools ── */
-.pg-tool-btn { margin-left: 0; position: relative; }
-.pg-tool-btn:has(.pg-tool-label) { width: auto; gap: 7px; padding: 0 14px; }
-.pg-tool-btn svg { width: 16px; height: 16px; flex: none; }
-.pg-tool-btn.has-dot::after {
+/* ── Stage top bar: compact gender toggle + hamburger overflow menu ── */
+.gender-toggle.compact .gender-toggle-btn { padding: 0 10px; }
+#controls .stage-menu-btn { width: 34px !important; padding: 0; justify-content: center; }
+#controls .stage-menu-btn.on { border-color: var(--accent) !important; background: var(--accent-soft); color: var(--accent); }
+@media (max-width: 899px) {
+  .controls-left { gap: 6px; }
+  .history-btns { gap: 4px; }
+  .history-btn { width: 32px; height: 32px; }
+  #avatar { width: 38px; height: 38px; }
+  #controls .labeled-btn { height: 38px; min-width: 38px; padding: 0 9px; font-size: 11.5px; gap: 4px; }
+  #controls .stage-menu-btn { width: 38px !important; padding: 0; }
+  .gender-toggle.compact { height: 38px; }
+  .gender-toggle.compact .gender-toggle-btn { min-width: 34px; padding: 0 8px; }
+  .controls-right { gap: 4px; }
+}
+
+/* ── Stage bottom dock: Stance → Weapon → Dye → Face ── */
+.dock-pill {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), var(--surface));
+  color: var(--txt);
+  -webkit-appearance: none;
+  appearance: none;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease, transform 0.12s ease;
+}
+.dock-pill:hover, .dock-pill.open { border-color: rgba(245, 166, 35, 0.5); }
+.dock-pill:active { transform: scale(0.96); }
+.dock-pill.on { border-color: var(--accent); background: var(--accent); color: #1a1100; }
+.dock-pill svg { flex: none; opacity: 0.85; }
+.dock-caret { opacity: 0.55; margin-left: -2px; }
+.dock-pill.dye-pill { border-color: rgba(255, 255, 255, 0.18); }
+.dock-pill.has-dot::after {
   content: '';
   position: absolute;
   top: 5px;
-  right: 5px;
+  right: 6px;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: var(--accent);
 }
+.dye-wheel {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: conic-gradient(#ff5f6d, #ffb347, #f9e547, #4ade80, #38bdf8, #818cf8, #e879f9, #ff5f6d);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+.dye-wheel::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: #141419;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+.dock-pill.on .dye-wheel::after { background: var(--accent); }
+@media (max-width: 899px) {
+  .dock-pill { height: 34px; padding: 0 10px; font-size: 11.5px; gap: 5px; }
+  .pg-emote-btn { width: 34px; height: 34px; }
+}
+
+/* ── Stage popovers (Stance, Weapon type, Top-right More menu) ── */
+.stage-popover {
+  min-width: 176px;
+  max-width: min(230px, calc(100vw - 20px));
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--surface) 96%, #000);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+}
+.stage-pop-label {
+  padding: 4px 8px 3px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--dim);
+}
+.stage-pop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 220px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.stage-pop-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--txt);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 550;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.stage-pop-item:hover { background: rgba(255, 255, 255, 0.07); }
+.stage-pop-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 650; }
+.stage-pop-item svg { width: 15px; height: 15px; flex: none; opacity: 0.85; }
+.stage-pop-item span { flex: 1; min-width: 0; }
+.stage-pop-sep { height: 1px; margin: 4px 4px; background: var(--line); }
+.stage-pop-foot { color: var(--accent); font-weight: 650; }
+.stage-pop-frame {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 6px 8px 2px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--dim);
+}
+.stage-pop-frame .frame-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.stage-pop-frame .frame-stepper button {
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--txt);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.stage-pop-frame .frame-stepper button:disabled { opacity: 0.35; cursor: default; }
+.stage-pop-frame .frame-num { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--txt); min-width: 28px; text-align: center; }
 
 /* ── Compare mode: diff pill + keep pinned/current buttons ── */
 .cmp-diff {
@@ -451,7 +617,10 @@ input.name-tag.editing { width: 150px; border: 1px solid var(--accent); font-fam
   border-radius: 999px;
   background: var(--surface);
   color: var(--txt);
-  font: 650 11.5px/1 inherit;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 1;
   cursor: pointer;
   transition: border-color 0.14s ease, background 0.14s ease, transform 0.12s ease;
 }
@@ -474,7 +643,10 @@ input.name-tag.editing { width: 150px; border: 1px solid var(--accent); font-fam
   border-radius: 999px;
   background: var(--surface-2);
   color: var(--dim);
-  font: 600 11.5px/1 inherit;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
   cursor: pointer;
   transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
 }
@@ -484,7 +656,10 @@ input.name-tag.editing { width: 150px; border: 1px solid var(--accent); font-fam
   border: 0;
   background: none;
   color: var(--dim);
-  font: 600 11.5px/1 inherit;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
   padding: 4px 6px;
   cursor: pointer;
 }
@@ -619,8 +794,10 @@ input.name-tag.editing { width: 150px; border: 1px solid var(--accent); font-fam
   border-radius: 11px;
   background: var(--accent-soft);
   color: var(--accent);
-  font: 650 12.5px/1 inherit;
   font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1;
   cursor: pointer;
   transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
@@ -661,7 +838,10 @@ input.name-tag.editing { width: 150px; border: 1px solid var(--accent); font-fam
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font: 650 12.5px/1 inherit;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1;
   color: var(--txt);
 }
 .wp-dye-title svg { color: var(--accent); }
@@ -680,8 +860,10 @@ input.name-tag.editing { width: 150px; border: 1px solid var(--accent); font-fam
   border: 0;
   background: var(--accent);
   color: #1a1100;
-  font: 700 12px/1 inherit;
   font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
   cursor: pointer;
   transition: filter 0.14s ease, transform 0.12s ease;
 }
@@ -699,8 +881,10 @@ input.name-tag.editing { width: 150px; border: 1px solid var(--accent); font-fam
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--txt);
-  font: 600 12px/1 inherit;
   font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
   cursor: pointer;
   touch-action: none;
   transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
@@ -719,8 +903,10 @@ input.name-tag.editing { width: 150px; border: 1px solid var(--accent); font-fam
   border: 1px solid rgba(245, 166, 35, 0.38);
   background: var(--accent-soft);
   color: var(--accent);
-  font: 650 12px/1 inherit;
   font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1;
   cursor: pointer;
   transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
 }
@@ -753,7 +939,10 @@ input.name-tag.editing { width: 150px; border: 1px solid var(--accent); font-fam
   border-radius: 10px;
   background: var(--surface-2);
   color: var(--txt);
-  font: 600 12px/1 inherit;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
   cursor: pointer;
 }
 .wp-foot-btn:hover { border-color: rgba(245, 166, 35, 0.5); }
@@ -809,7 +998,10 @@ input.name-tag.editing { width: 150px; border: 1px solid var(--accent); font-fam
   border: 0;
   background: transparent;
   color: var(--dim);
-  font: 600 12px/1 inherit;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
   padding: 7px 11px;
   border-radius: 7px;
   cursor: pointer;
@@ -849,7 +1041,10 @@ input.name-tag.editing { width: 150px; border: 1px solid var(--accent); font-fam
   border-radius: 10px;
   background: var(--surface-2);
   color: var(--txt);
-  font: 650 13px/1 inherit;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1;
   cursor: pointer;
 }
 .export-actions button.primary { border-color: var(--accent); background: var(--accent); color: #1a1100; }
