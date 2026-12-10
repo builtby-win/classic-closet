@@ -27,6 +27,10 @@ const OSMS_REF = 'a15181ca6547ba3f5e0799bcf48ed9959032c6f2';
 const OSMS_DATA = `https://raw.githubusercontent.com/ohmi69/osms_datamine_dashboard/${OSMS_REF}/data/current`;
 const CMS = 'https://g.nexonstatic.com/maplestory/cms/v1/general-posts';
 type AssetSource = 'OSMS' | 'GMS' | 'MCW' | 'MCW1';
+/** Classic hair/face whose id has no art in any dataset: art is the same-looking retail style/face id
+ *  (hair: art style number, face: color-0 face id), keyed by the real Classic id in the entry. */
+type CosmeticArt = { src: 'GMS' | 'SEA'; id: number };
+const ART_REGION = { GMS: { region: 'GMS', version: '270' }, SEA: { region: 'SEA', version: '220' } } as const;
 /** Region a pin forces for baking. 'MCW' is strict: MCW frames or throw, never
  *  silently fall back to a same-id different-art GMS record (cf. White Beanie). */
 type PinSource = 'MCW' | 'GMS' | 'OSMS';
@@ -71,8 +75,8 @@ interface BannerDef {
   note?: string;
   post?: string;
   rates?: string;
-  hairs?: Array<{ name: string; sex: 'm' | 'f'; rate?: string; style?: number; src?: AssetSource; history?: string[]; unverified?: boolean; unverifiedNote?: string }>;
-  faces?: Array<{ name: string; sex: 'm' | 'f'; rate?: string; id?: number; src?: AssetSource; history?: string[]; unverified?: boolean; unverifiedNote?: string }>;
+  hairs?: Array<{ name: string; sex: 'm' | 'f'; rate?: string; style?: number; src?: AssetSource; art?: CosmeticArt; history?: string[]; unverified?: boolean; unverifiedNote?: string }>;
+  faces?: Array<{ name: string; sex: 'm' | 'f'; rate?: string; id?: number; src?: AssetSource; art?: CosmeticArt; history?: string[]; unverified?: boolean; unverifiedNote?: string }>;
   signatureHairs?: Array<{ name: string; sex: 'm' | 'f'; style?: number; src?: AssetSource; history?: string[]; unverified?: boolean }>;
   signatureFaces?: Array<{ name: string; sex: 'm' | 'f'; id?: number; src?: AssetSource; history?: string[]; unverified?: boolean }>;
 }
@@ -101,6 +105,7 @@ export interface HairStyleMeta {
   attainable: boolean;
   rate?: string;
   src?: AssetSource;
+  art?: { id: number; region: string; version: string };
   history?: string[];
   coupon?: 'mystery' | 'signature';
   unverified?: boolean;
@@ -516,7 +521,7 @@ for (const banner of rotations.current) {
         src = found.src;
       }
     }
-    if (style != null) {
+    if (style != null && !h.art) {
       const source = resolveCosmeticSrc(h, style * 10, 'Hair', cosmeticSource(style * 10, 'Hair'));
       if (source === null) throw new Error(`No sprite source for hair: ${h.name} (${style})`);
       src = source;
@@ -529,7 +534,8 @@ for (const banner of rotations.current) {
         bannerId: banner.id,
         attainable: true,
         rate: h.rate || '16.67%',
-        src: src,
+        src: h.art ? undefined : src,
+        art: h.art ? { id: h.art.id * 10, ...ART_REGION[h.art.src] } : undefined,
         history: h.history,
         coupon: 'mystery',
       };
@@ -592,7 +598,7 @@ for (const banner of rotations.current) {
       const found = findItem(f.name, 'Face');
       if (found) { faceId = found.item.id; src = found.src; }
     }
-    if (faceId != null) {
+    if (faceId != null && !f.art) {
       const source = resolveCosmeticSrc(f, faceId, 'Face', cosmeticSource(faceId, 'Face'));
       if (source === null) throw new Error(`No sprite source for face: ${f.name} (${faceId})`);
       src = source;
@@ -607,7 +613,8 @@ for (const banner of rotations.current) {
         attainable: true,
         group: 'style-coupon',
         rate: f.rate || '16.67%',
-        src: src,
+        src: f.art ? undefined : src,
+        art: f.art ? { id: f.art.id, ...ART_REGION[f.art.src] } : undefined,
         history: f.history,
         coupon: 'mystery',
       };

@@ -68,6 +68,34 @@ export const GMS_EQUIP_IDS: ReadonlySet<number> = new Set([
 export const MCW1_HAIR_STYLES: ReadonlySet<number> = new Set([3086, 3087, 3088, 3089, 3090, 3183, 3184, 3185, 3186, 3187]);
 export const MCW1_FACE_IDS: ReadonlySet<number> = new Set([20028, 20029, 20030, 20031, 20032, 20033, 20034, 20035, 21030, 21031, 21032, 21033, 21034, 21035, 21036, 21037]);
 
+/** Classic cosmetics with no art at their own id: the same look under a retail id (catalog `art`).
+ *  Hair keyed by style (id / 10), faces by base id; art id is the color-0 id (hair +color, face +color*100). */
+export const COSMETIC_ART: Readonly<Record<number, { id: number; region: string; version: string }>> = {
+  3306: { id: 33810, region: 'GMS', version: '270' }, // Melon Hair
+  3091: { id: 30880, region: 'GMS', version: '270' }, // Unbalanced
+  3303: { id: 33600, region: 'GMS', version: '270' }, // Shaggy Star Hair
+  3304: { id: 33400, region: 'GMS', version: '270' }, // Overgrown Hair
+  3097: { id: 33340, region: 'GMS', version: '270' }, // Windblown Wave Hair
+  3402: { id: 34830, region: 'GMS', version: '270' }, // Nymph Hair
+  3406: { id: 37230, region: 'GMS', version: '270' }, // Flower Bun
+  3197: { id: 34850, region: 'GMS', version: '270' }, // Double Hoop Hair
+  3188: { id: 34160, region: 'GMS', version: '270' }, // Lilin Hair
+  3198: { id: 37300, region: 'GMS', version: '270' }, // Sylph Hair
+  3194: { id: 34860, region: 'GMS', version: '270' }, // Moonlight Fairy Hair
+  20042: { id: 23044, region: 'GMS', version: '270' }, // Patissier Face
+  20043: { id: 20063, region: 'GMS', version: '270' }, // Refreshing Face
+  20045: { id: 24064, region: 'SEA', version: '220' }, // Gentle Face
+  20046: { id: 20077, region: 'GMS', version: '270' }, // Bulbous-Eyed Face
+  20052: { id: 20087, region: 'GMS', version: '270' }, // Neatly Kempt Face
+  20060: { id: 20083, region: 'GMS', version: '270' }, // Foxy Eyes Face
+  21043: { id: 24041, region: 'GMS', version: '270' }, // Patissiere Face
+  21042: { id: 21058, region: 'GMS', version: '270' }, // Elegant Lady Face
+  21044: { id: 21033, region: 'GMS', version: '270' }, // Insolent Face
+  21047: { id: 21063, region: 'GMS', version: '270' }, // Cutie Pie Face
+  21061: { id: 24003, region: 'GMS', version: '270' }, // Spica Face
+  21056: { id: 21030, region: 'GMS', version: '270' }, // Poker Face
+};
+
 /** Region routing for a single numeric asset id. Handles every hair color
  *  variant (style * 10 + 0-7), every eye color (base + color * 100 + style),
  *  GMS-only faces, skins/bodies, and all equip ids. */
@@ -86,6 +114,18 @@ export function ogSourceFor(itemId: number): OgSource {
     return { region: 'GMS', version: '270' };
   }
   return { region: 'MCW', version: 'CBT2' };
+}
+
+/** Render-API entry for one id, following COSMETIC_ART aliases (Classic cosmetics with no art of their own). */
+export function ogEntryFor(itemId: number): { itemId: number; region: string; version: string } {
+  if (Number.isInteger(itemId) && itemId >= 30000 && itemId < 50000) {
+    const art = COSMETIC_ART[Math.floor(itemId / 10)];
+    if (art) return { itemId: art.id + (itemId % 10), region: art.region, version: art.version };
+  } else if (Number.isInteger(itemId) && itemId >= 20000 && itemId < 22000) {
+    const art = COSMETIC_ART[(itemId >= 21000 ? 21000 : 20000) + (itemId % 100)];
+    if (art) return { itemId: art.id + Math.floor(itemId / 100) % 10 * 100, region: art.region, version: art.version };
+  }
+  return { itemId, ...ogSourceFor(itemId) };
 }
 
 export interface ParsedLook {
@@ -214,7 +254,7 @@ export function parseLookParams(params: URLSearchParams): ParsedLook | null {
  */
 export function crawlerRenderURL(look: ParsedLook): string {
   const ids = [look.skin, look.skin + 10000, look.face, look.hair, ...Object.values(look.items)];
-  const entries = ids.map((itemId) => ({ itemId, ...ogSourceFor(itemId) }));
+  const entries = ids.map((itemId) => ogEntryFor(itemId));
   const items = encodeURIComponent(entries.map((entry) => JSON.stringify(entry)).join(','));
   return (
     `https://maplestory.io/api/character/${items}/${encodeURIComponent(look.anim)}/${look.frame}` +

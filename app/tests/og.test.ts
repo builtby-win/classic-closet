@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import catalogData from '../src/data/catalog.json';
-import { crawlerRenderURL, GMS_EQUIP_IDS, MCW1_FACE_IDS, MCW1_HAIR_STYLES, ogSourceFor, parseLookParams } from '../src/lib/og';
+import { COSMETIC_ART, crawlerRenderURL, GMS_EQUIP_IDS, ogEntryFor, MCW1_FACE_IDS, MCW1_HAIR_STYLES, ogSourceFor, parseLookParams } from '../src/lib/og';
 import { encodeLook, faceVariantId, type Look } from '../src/lib/fashion';
 function entriesOf(url: string): Array<{ itemId: number; region: string; version: string }> {
   const u = new URL(url);
@@ -122,4 +122,18 @@ test('og routing mirrors catalog src for MCW/1-only cosmetics', () => {
   assert.deepEqual(ogSourceFor(21630), { region: 'MCW', version: '1' });
   assert.deepEqual(ogSourceFor(30130), { region: 'GMS', version: '270' });
   assert.deepEqual(ogSourceFor(20805), { region: 'GMS', version: '270' });
+});
+
+test('og routing follows catalog art aliases for Classic cosmetics', () => {
+  const styles = catalogData.styles as Record<string, { art?: { id: number; region: string; version: string } }>;
+  const items = catalogData.items as Record<string, { sub: string; art?: { id: number; region: string; version: string } }>;
+  const aliased = [
+    ...Object.entries(styles).filter(([, m]) => m.art).map(([k, m]) => [Number(k), m.art!] as const),
+    ...Object.entries(items).filter(([, m]) => m.sub === 'Face' && m.art).map(([k, m]) => [Number(k), m.art!] as const),
+  ];
+  assert.deepEqual(aliased.map(([k]) => k).sort(), Object.keys(COSMETIC_ART).map(Number).sort());
+  for (const [key, art] of aliased) assert.deepEqual(COSMETIC_ART[key], art);
+  // Hair color adds +1, eye color +100 on the retail id.
+  assert.deepEqual(ogEntryFor(33063), { itemId: 33813, region: 'GMS', version: '270' });
+  assert.deepEqual(ogEntryFor(20545), { itemId: 24564, region: 'SEA', version: '220' });
 });

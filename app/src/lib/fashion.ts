@@ -28,6 +28,8 @@ export interface HairStyleMeta {
   attainable: boolean;
   rate?: string;
   src?: 'OSMS' | 'GMS' | 'MCW' | 'MCW1';
+  /** Classic id has no art of its own: color-0 art lives under this retail id (colors add +1 for hair). */
+  art?: { id: number; region: string; version: string };
   history?: string[];
   coupon?: 'mystery' | 'signature';
 }
@@ -693,7 +695,11 @@ export function defaultFaceForSex(sex: Sex, eyeColor = 0): number {
 /** Resolve each asset independently; same-number equips are not interchangeable. */
 export function assetSource(itemId: number): { itemId: number; region: string; version: string } {
   const meta = getItem(CATALOG, itemId);
-  if (meta?.art) return { itemId: meta.art.id, region: meta.art.region, version: meta.art.version };
+  if (meta?.art) {
+    // Cosmetic art is stored at color 0; hair color is the last digit, eye color the hundreds digit.
+    const color = meta.sub === 'Hair' ? itemId % 10 : meta.sub === 'Face' ? faceColorIndex(itemId) * 100 : 0;
+    return { itemId: meta.art.id + color, region: meta.art.region, version: meta.art.version };
+  }
   const isGmsCosmetic = meta?.src === 'GMS'
     || (meta?.src === 'OSMS' && (meta.sub === 'Hair' || meta.sub === 'Face'));
   if (meta?.src === 'MCW1') return { itemId, region: 'MCW', version: '1' };
@@ -713,7 +719,7 @@ export function renderURL(look: Look): string {
 /** Item icons use the same source as the character renderer. */
 export function iconURL(itemId: number): string {
   const meta = getItem(CATALOG, itemId);
-  if ((meta?.src === 'OSMS' || meta?.src === 'MCW1') && meta.sub === 'Face') {
+  if ((meta?.src === 'OSMS' || meta?.src === 'MCW1' || meta?.art) && meta?.sub === 'Face') {
     const faceBase = itemId >= 21000 ? 21000 : 20000;
     return `/sprites/faces/${faceBase + faceStyleId(itemId)}.png`;
   }
@@ -989,6 +995,7 @@ export function getItem(
         group: styleMeta.bannerId ? 'style-coupon' : undefined,
         rate: styleMeta.rate,
         src: styleMeta.src,
+        art: styleMeta.art,
         history: styleMeta.history,
         coupon: styleMeta.coupon,
       };

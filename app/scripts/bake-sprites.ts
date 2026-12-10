@@ -14,12 +14,28 @@ import { EMOTES, EYE_COLORS, faceVariantId, isDefaultOnlyFace } from '../src/lib
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const catalogPath = join(ROOT, 'src', 'data', 'catalog.json');
 const catalog = JSON.parse(readFileSync(catalogPath, 'utf8'));
-const overlay: { weaponFits?: Array<{ id: number; types: string[] }>; artAliases?: Array<{ id: number; artId: number; src: 'GMS' | 'MCW' | 'MCW1' | 'MCW12'; note?: string }> } = JSON.parse(readFileSync(join(ROOT, 'data', 'nexon-overlay.json'), 'utf8'));
+const overlay: { weaponFits?: Array<{ id: number; types: string[] }>; artAliases?: Array<{ id: number; artId: number; src: 'GMS' | 'SEA' | 'MCW' | 'MCW1' | 'MCW12'; note?: string }> } = JSON.parse(readFileSync(join(ROOT, 'data', 'nexon-overlay.json'), 'utf8'));
 /** Weapon types Nexon says a cash skin fits, for skins whose dataset ships fewer frame books. */
 const weaponFits = new Map((overlay.weaponFits ?? []).map((fit) => [fit.id, fit]));
 
 /** Items whose Classic art is in no dataset at their own id but verified identical under another region's id. */
 const artAliases = new Map((overlay.artAliases ?? []).map((alias) => [alias.id, alias]));
+
+// Classic hair/faces with catalog `art`: every color variant bakes from the retail id the art lives under.
+for (const [styleStr, meta] of Object.entries<any>(catalog.styles)) {
+  if (!meta.art) continue;
+  for (let color = 0; color < 8; color++) {
+    artAliases.set(Number(styleStr) * 10 + color, { id: Number(styleStr) * 10 + color, artId: meta.art.id + color, src: meta.art.region });
+  }
+}
+for (const [idStr, meta] of Object.entries<any>(catalog.items)) {
+  if (meta.sub !== 'Face' || !meta.art) continue;
+  const faceBase = Number(idStr) >= 21000 ? 21000 : 20000;
+  for (let color = 0; color < 9; color++) {
+    const id = faceBase + color * 100 + (Number(idStr) % 100);
+    artAliases.set(id, { id, artId: meta.art.id + color * 100, src: meta.art.region });
+  }
+}
 
 const ITEMS_DIR = join(ROOT, 'public', 'sprites', 'items');
 const FACES_DIR = join(ROOT, 'public', 'sprites', 'faces');
@@ -49,7 +65,7 @@ async function fetchWithTimeout(url: string, ms = 7000): Promise<Response> {
   return fetch(url, { headers: UA, signal: AbortSignal.timeout(ms) });
 }
 
-function sourceBase(src?: 'GMS' | 'OSMS' | 'MCW' | 'MCW1' | 'MCW12', sub?: string): string {
+function sourceBase(src?: 'GMS' | 'SEA' | 'OSMS' | 'MCW' | 'MCW1' | 'MCW12', sub?: string): string {
   // Same numeric ids are different items per region (e.g. GMS 1332001 is
   // Halfmoon Zamadar, MCW 1332001 is Fruit Knife). Region is the catalog's
   // per-item src verdict — bake strictly from that region, never silently
@@ -58,13 +74,14 @@ function sourceBase(src?: 'GMS' | 'OSMS' | 'MCW' | 'MCW1' | 'MCW12', sub?: strin
   const gmsFirst = src === 'GMS' || (src === 'OSMS' && cosmetic);
   // MCW1 = Classic launch dataset (MCW/1), for cosmetics newer than CBT2 whose
   // ids hold different retail items in GMS 270 (cf. 20028 Crystal Face).
+  if (src === 'SEA') return 'https://maplestory.io/api/SEA/220';
   if (src === 'MCW1') return 'https://maplestory.io/api/MCW/1';
   // MCW/1.2: newer Classic dataset, for OSMS items absent from CBT2 (pinned via overlay artAliases).
   if (src === 'MCW12') return 'https://maplestory.io/api/MCW/1.2';
   return gmsFirst ? 'https://maplestory.io/api/GMS/270' : 'https://maplestory.io/api/MCW/CBT2';
 }
 
-async function fetchItemData(id: number, src?: 'GMS' | 'OSMS' | 'MCW' | 'MCW1' | 'MCW12', sub?: string, tries = 3): Promise<any | null> {
+async function fetchItemData(id: number, src?: 'GMS' | 'SEA' | 'OSMS' | 'MCW' | 'MCW1' | 'MCW12', sub?: string, tries = 3): Promise<any | null> {
   // Transient flakes retry here, then throw loud instead of baking wrong art.
   const alias = artAliases.get(id);
   if (alias) {

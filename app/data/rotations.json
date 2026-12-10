@@ -110,8 +110,11 @@
           "name": "Melon Hair",
           "sex": "m",
           "rate": "16.67%",
-          "style": 3381,
-          "src": "GMS"
+          "style": 3306,
+          "art": {
+            "src": "GMS",
+            "id": 3381
+          }
         },
         {
           "name": "Shaggy Wax",
@@ -120,111 +123,226 @@
           "style": 3021
         },
         {
+          "name": "Unbalanced",
+          "sex": "m",
+          "rate": "16.67%",
+          "style": 3091,
+          "art": {
+            "src": "GMS",
+            "id": 3088
+          }
+        },
+        {
           "name": "Shaggy Star Hair",
           "sex": "m",
           "rate": "16.67%",
-          "style": 3360,
-          "src": "GMS"
+          "style": 3303,
+          "art": {
+            "src": "GMS",
+            "id": 3360
+          }
         },
         {
           "name": "Overgrown Hair",
           "sex": "m",
           "rate": "16.67%",
-          "style": 3340,
-          "src": "GMS"
+          "style": 3304,
+          "art": {
+            "src": "GMS",
+            "id": 3340
+          }
         },
         {
           "name": "Windblown Wave Hair",
           "sex": "m",
           "rate": "16.67%",
-          "style": 3334,
-          "src": "GMS"
+          "style": 3097,
+          "art": {
+            "src": "GMS",
+            "id": 3334
+          }
         },
         {
           "name": "Nymph Hair",
           "sex": "f",
           "rate": "16.67%",
-          "style": 3483,
-          "src": "GMS"
+          "style": 3402,
+          "art": {
+            "src": "GMS",
+            "id": 3483
+          }
         },
         {
           "name": "Flower Bun",
           "sex": "f",
           "rate": "16.67%",
-          "style": 3723,
-          "src": "GMS"
+          "style": 3406,
+          "art": {
+            "src": "GMS",
+            "id": 3723
+          }
         },
         {
           "name": "Double Hoop Hair",
           "sex": "f",
           "rate": "16.67%",
-          "style": 3485,
-          "src": "GMS"
+          "style": 3197,
+          "art": {
+            "src": "GMS",
+            "id": 3485
+          }
         },
         {
           "name": "Lilin Hair",
           "sex": "f",
           "rate": "16.67%",
-          "style": 3416,
-          "src": "GMS"
+          "style": 3188,
+          "art": {
+            "src": "GMS",
+            "id": 3416
+          }
         },
         {
           "name": "Sylph Hair",
           "sex": "f",
           "rate": "16.67%",
-          "style": 3730,
-          "src": "GMS"
+          "style": 3198,
+          "art": {
+            "src": "GMS",
+            "id": 3730
+          }
         },
         {
           "name": "Moonlight Fairy Hair",
           "sex": "f",
           "rate": "16.67%",
-          "style": 3486,
-          "src": "GMS"
+          "style": 3194,
+          "art": {
+            "src": "GMS",
+            "id": 3486
+          }
         }
       ],
       "faces": [
         {
+          "name": "Patissier Face",
+          "sex": "m",
+          "rate": "16.67%",
+          "id": 20042,
+          "art": {
+            "src": "GMS",
+            "id": 23044
+          }
+        },
+        {
           "name": "Refreshing Face",
           "sex": "m",
           "rate": "16.67%",
-          "id": 20063,
-          "src": "GMS"
+          "id": 20043,
+          "art": {
+            "src": "GMS",
+            "id": 20063
+          }
+        },
+        {
+          "name": "Gentle Face",
+          "sex": "m",
+          "rate": "16.67%",
+          "id": 20045,
+          "art": {
+            "src": "SEA",
+            "id": 24064
+          }
         },
         {
           "name": "Bulbous-Eyed Face",
           "sex": "m",
           "rate": "16.67%",
-          "id": 20077,
-          "src": "GMS"
+          "id": 20046,
+          "art": {
+            "src": "GMS",
+            "id": 20077
+          }
         },
         {
           "name": "Neatly Kempt Face",
           "sex": "m",
           "rate": "16.67%",
-          "id": 20087,
-          "src": "GMS"
+          "id": 20052,
+          "art": {
+            "src": "GMS",
+            "id": 20087
+          }
         },
         {
           "name": "Foxy Eyes Face",
           "sex": "m",
           "rate": "16.67%",
-          "id": 20083,
-          "src": "GMS"
+          "id": 20060,
+          "art": {
+            "src": "GMS",
+            "id": 20083
+          }
+        },
+        {
+          "name": "Patissiere Face",
+          "sex": "f",
+          "rate": "16.67%",
+          "id": 21043,
+          "art": {
+            "src": "GMS",
+            "id": 24041
+          }
         },
         {
           "name": "Elegant Lady Face",
           "sex": "f",
           "rate": "16.67%",
-          "id": 21058,
-          "src": "GMS"
+          "id": 21042,
+          "art": {
+            "src": "GMS",
+            "id": 21058
+          }
+        },
+        {
+          "name": "Insolent Face",
+          "sex": "f",
+          "rate": "16.67%",
+          "id": 21044,
+          "art": {
+            "src": "GMS",
+            "id": 21033
+          }
         },
         {
           "name": "Cutie Pie Face",
           "sex": "f",
           "rate": "16.67%",
-          "id": 21063,
-          "src": "GMS"
+          "id": 21047,
+          "art": {
+            "src": "GMS",
+            "id": 21063
+          }
+        },
+        {
+          "name": "Spica Face",
+          "sex": "f",
+          "rate": "16.67%",
+          "id": 21061,
+          "art": {
+            "src": "GMS",
+            "id": 24003
+          }
+        },
+        {
+          "name": "Poker Face",
+          "sex": "f",
+          "rate": "16.67%",
+          "id": 21056,
+          "art": {
+            "src": "GMS",
+            "id": 21030
+          }
         }
       ]
     },
