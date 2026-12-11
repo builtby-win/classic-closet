@@ -135,5 +135,5 @@ test('og routing follows catalog art aliases for Classic cosmetics', () => {
   for (const [key, art] of aliased) assert.deepEqual(COSMETIC_ART[key], art);
   // Hair color adds +1, eye color +100 on the retail id.
   assert.deepEqual(ogEntryFor(33063), { itemId: 33813, region: 'GMS', version: '270' });
-  assert.deepEqual(ogEntryFor(20545), { itemId: 24564, region: 'SEA', version: '220' });
+  assert.deepEqual(ogEntryFor(20545), { itemId: 20567, region: 'GMS', version: '270' });
 });

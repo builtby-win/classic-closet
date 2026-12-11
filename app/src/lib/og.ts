@@ -84,7 +84,7 @@ export const COSMETIC_ART: Readonly<Record<number, { id: number; region: string;
   3194: { id: 34860, region: 'GMS', version: '270' }, // Moonlight Fairy Hair
   20042: { id: 23044, region: 'GMS', version: '270' }, // Patissier Face
   20043: { id: 20063, region: 'GMS', version: '270' }, // Refreshing Face
-  20045: { id: 24064, region: 'SEA', version: '220' }, // Gentle Face
+  20045: { id: 20067, region: 'GMS', version: '270' }, // Gentle Face
   20046: { id: 20077, region: 'GMS', version: '270' }, // Bulbous-Eyed Face
   20052: { id: 20087, region: 'GMS', version: '270' }, // Neatly Kempt Face
   20060: { id: 20083, region: 'GMS', version: '270' }, // Foxy Eyes Face
