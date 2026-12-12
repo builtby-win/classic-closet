@@ -9,6 +9,7 @@ import {
   STORAGE_SEX_KEY,
   applyPick,
   bannerRank,
+  isAntennae,
   decodeLook,
   EMOTES,
   defaultFaceForSex,
@@ -580,7 +581,7 @@ export default function PlaygroundIsland() {
       if (item.group !== 'classic-equips' && !attainableNow(item.attainable !== false, getBanner(CATALOG, item.bannerId), dropNow ?? Date.now())) return false;
     }
     if (item.sub !== 'Face') {
-      if (sourceFilter === 'nx' && item.group === 'classic-equips') return false;
+      if (sourceFilter === 'nx' && item.group === 'classic-equips' && !isAntennae(item)) return false;
       if (sourceFilter === 'classic' && item.group !== 'classic-equips') return false;
     }
     return true;
@@ -695,6 +696,7 @@ export default function PlaygroundIsland() {
       .map((id) => ({ type: 'item' as const, id, mismatch: mismatchOf(id), sexMismatch: sexMismatchOf(id), tier: tierOf(id) }))
       .sort((a, b) =>
         a.sexMismatch - b.sexMismatch ||
+        Number(isAntennae(CATALOG.items[b.id])) - Number(isAntennae(CATALOG.items[a.id])) ||
         a.tier - b.tier ||
         (job !== 'All' && a.tier === 0 ? levelOf(a.id) - levelOf(b.id) : rankOf(a.id) - rankOf(b.id)) ||
         levelOf(a.id) - levelOf(b.id) ||
@@ -718,14 +720,14 @@ export default function PlaygroundIsland() {
         && !attainableNow(item.attainable !== false, getBanner(CATALOG, item.bannerId), dropNow)) group = 'expired';
       // When a job is selected, off-job gear drops into its own trailing
       // bucket so NX cosmetics always sort above filtered-out items.
-      const key = group === 'classic-equips' && job !== 'All' && row.tier === 2 ? 'off-job' : group;
+      const key = isAntennae(item) ? 'antennae' : group === 'classic-equips' && job !== 'All' && row.tier === 2 ? 'off-job' : group;
       const list = buckets.get(key) ?? [];
       list.push(row);
       buckets.set(key, list);
     }
     const order = job !== 'All'
-      ? ['mystery-crate-4', 'black-friday-crate', 'mystery-crate-3', 'cover-10day', 'aurora-crate', 'classic-equips', 'mystery-crate-2', 'mystery-crate', 'halloween-crate', 'founder-crate', 'expired', 'unreleased', 'off-job']
-      : ['mystery-crate-4', 'black-friday-crate', 'mystery-crate-3', 'cover-10day', 'aurora-crate', 'mystery-crate-2', 'mystery-crate', 'halloween-crate', 'founder-crate', 'expired', 'unreleased', 'classic-equips'];
+      ? ['antennae', 'mystery-crate-4', 'black-friday-crate', 'mystery-crate-3', 'cover-10day', 'aurora-crate', 'classic-equips', 'mystery-crate-2', 'mystery-crate', 'halloween-crate', 'founder-crate', 'expired', 'unreleased', 'off-job']
+      : ['antennae', 'mystery-crate-4', 'black-friday-crate', 'mystery-crate-3', 'cover-10day', 'aurora-crate', 'mystery-crate-2', 'mystery-crate', 'halloween-crate', 'founder-crate', 'expired', 'unreleased', 'classic-equips'];
     const groups = order
       .filter((key) => (buckets.get(key)?.length ?? 0) > 0)
       .map((key) => {
@@ -733,7 +735,8 @@ export default function PlaygroundIsland() {
         const bannerId = key === 'expired' ? undefined : CATALOG.items[rows[0]!.id]?.bannerId;
         const banner = getBanner(CATALOG, bannerId);
         const dates = banner?.start && banner?.end ? ` · ${shortDate(banner.start)}–${shortDate(banner.end)}` : banner?.start ? ` · ${shortDate(banner.start)}–ongoing` : '';
-        const label = key === 'founder-crate' ? "Founder's Mystery Crate"
+        const label = key === 'antennae' ? 'Antennae'
+          : key === 'founder-crate' ? "Founder's Mystery Crate"
           : key === 'halloween-crate' ? 'Halloween Mystery Crate'
           : key === 'mystery-crate' ? 'Mystery Fashion Crate'
           : key === 'mystery-crate-2' ? 'Mystery Fashion Crate · Nov 4'
@@ -1514,6 +1517,7 @@ export default function PlaygroundIsland() {
         : bannerRank(CATALOG.items[row.id], dropNow);
     const restSort = (a: CatRow & { mismatch?: boolean; sexMismatch?: number; tier?: number }, b: CatRow & { mismatch?: boolean; sexMismatch?: number; tier?: number }) =>
       (a.sexMismatch ?? 0) - (b.sexMismatch ?? 0) ||
+      Number(b.type === 'item' && isAntennae(CATALOG.items[b.id])) - Number(a.type === 'item' && isAntennae(CATALOG.items[a.id])) ||
       (a.tier ?? 0) - (b.tier ?? 0) ||
       (job !== 'All' && (a.tier ?? 0) === 0 ? levelOf(a) - levelOf(b) : rankOf(a) - rankOf(b)) ||
       levelOf(a) - levelOf(b) ||

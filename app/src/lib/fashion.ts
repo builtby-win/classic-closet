@@ -351,6 +351,11 @@ export function bannerRank(item: ItemMeta | HairStyleMeta | undefined, now?: num
   return 11;
 }
 
+/** Antennae are job equips picked for looks, so lists put them ahead of everything else in Hats. */
+export function isAntennae(item: ItemMeta | HairStyleMeta | undefined): boolean {
+  return !!item?.name.endsWith(' Antennae');
+}
+
 /** Short group tag for badges */
 export const GROUP_SHORT: Record<string, string> = {
   'founder-crate': 'Founder',

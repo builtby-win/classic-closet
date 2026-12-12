@@ -241,33 +241,28 @@ test('fuzzy search matches substrings, typos, and ids', () => {
   assert.ok(matchesFuzzy('Antagonist', 30130, ''));
 });
 
-test('Round-Eyed Face is active, attainable, and properly resolved across eye colors', () => {
+test('Round-Eyed Face is a past rotation that resolves across eye colors', () => {
   const face = catalog.items[20030 as unknown as keyof typeof catalog.items];
   assert.ok(face, '20030 Round-Eyed Face must be present in catalog');
   assert.equal(face.name, 'Round-Eyed Face');
   assert.equal(face.sex, 'm');
   assert.equal(face.bannerId, 'style-nov11');
-  assert.equal(face.attainable, true);
-  assert.equal(face.coupon, 'mystery');
+  assert.equal(face.attainable, false);
   assert.equal(face.rate, '16.67%');
 
-  // Must be in active male faces index
-  assert.ok(catalog.indexes.faces.m.active.includes(20030));
+  assert.ok(catalog.indexes.faces.m.past.includes(20030));
+  assert.ok(!catalog.indexes.faces.m.active.includes(20030));
 
-  // Resolved across eye colors (e.g. 20330 with colored eyes)
-  const infoBlack = formatAttainableInfo(catalog as any, 20030, Date.parse('2026-11-12T00:00:00Z'));
-  assert.equal(infoBlack.isAttainable, true);
-  assert.equal(infoBlack.bannerLabel, 'Mystery Style Coupons');
-
-  const infoColored = formatAttainableInfo(catalog as any, 20330, Date.parse('2026-11-12T00:00:00Z'));
-  assert.equal(infoColored.isAttainable, true);
-  assert.equal(infoColored.bannerLabel, 'Mystery Style Coupons');
+  // Eye color variants (e.g. 20330) resolve to the same rotated-out face.
+  for (const id of [20030, 20330]) {
+    assert.equal(formatAttainableInfo(catalog as any, id, Date.parse('2026-12-01T00:00:00Z')).isAttainable, false);
+  }
 });
 
 test('MCW/1-only cosmetics render and icon from MCW/1', () => {
-  assert.deepEqual(assetSource(20329), { region: 'MCW', version: '1' });
-  assert.deepEqual(assetSource(30863), { region: 'MCW', version: '1' });
-  assert.deepEqual(assetSource(20805), { region: 'GMS', version: '270' });
+  assert.deepEqual(assetSource(20329), { itemId: 20329, region: 'MCW', version: '1' });
+  assert.deepEqual(assetSource(30863), { itemId: 30863, region: 'MCW', version: '1' });
+  assert.deepEqual(assetSource(20805), { itemId: 20805, region: 'GMS', version: '270' });
   assert.equal(iconURL(30860), 'https://maplestory.io/api/MCW/1/item/30860/icon');
   assert.equal(iconURL(20028), '/sprites/faces/20028.png');
   assert.equal(iconFallbackURL('https://maplestory.io/api/MCW/1/item/30860/icon'), null);

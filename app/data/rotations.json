@@ -1328,13 +1328,15 @@
           "name": "Innocent Gaze",
           "sex": "m",
           "rate": "16.67%",
-          "id": 20033
+          "id": 20026,
+          "src": "MCW1"
         },
         {
           "name": "Distant Gaze",
           "sex": "m",
           "rate": "16.67%",
-          "id": 20035
+          "id": 20027,
+          "src": "MCW1"
         },
         {
           "name": "Beauty Stare",

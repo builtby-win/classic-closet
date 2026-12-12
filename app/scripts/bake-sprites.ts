@@ -33,7 +33,7 @@ for (const [idStr, meta] of Object.entries<any>(catalog.items)) {
   const faceBase = Number(idStr) >= 21000 ? 21000 : 20000;
   for (let color = 0; color < 9; color++) {
     const id = faceBase + color * 100 + (Number(idStr) % 100);
-    artAliases.set(id, { id, artId: meta.art.id + color * 100, src: meta.art.region });
+    artAliases.set(id, { id, artId: meta.art.id + color * 100, src: meta.art.version === '1.2' ? 'MCW12' : meta.art.region });
   }
 }
 
@@ -212,6 +212,10 @@ const MOTION_ACTIONS = new Set([
 /** Bumped when MOTION_ACTIONS grows so existing motion files are re-fetched once. */
 const MOTION_VERSION = 2;
 
+/** Classic antennae are bare headbands, but their data carries a full cap's vslot (cuts the hair) and no z
+ *  layer ('0', drawn behind the body). Draw them over the hair and hide none of it. */
+const HEADBANDS = new Set([1002213, 1002214, 1002215, 1002216]);
+
 function extractFrames(raw: any, actions: Set<string> = BAKED_ACTIONS): Record<string, any[]> {
   const frames: Record<string, any[]> = {};
   for (const [actionName, action] of Object.entries<any>(raw.frameBooks)) {
@@ -232,7 +236,7 @@ function extractFrames(raw: any, actions: Set<string> = BAKED_ACTIONS): Record<s
           image: eff.image.startsWith('data:') ? eff.image : `data:image/png;base64,${eff.image}`,
           origin: { x: eff.origin?.x ?? 0, y: eff.origin?.y ?? 0 },
           mapOffset,
-          position: eff.position || 'default',
+          position: HEADBANDS.has(raw.id) ? 'capOverHair' : eff.position || 'default',
         });
       }
       if (effects.length) frames[key] = effects;
@@ -259,7 +263,7 @@ async function bakeItem(id: number, meta: any): Promise<boolean> {
   if (!raw || !raw.frameBooks) return false;
 
   const frames = extractFrames(raw);
-  const vslots: string[] = raw.metaInfo?.vslots ?? [];
+  const vslots: string[] = HEADBANDS.has(id) ? ['Cp'] : raw.metaInfo?.vslots ?? [];
   const islots: string[] = raw.metaInfo?.islots ?? [];
 
   if (!Object.keys(frames).length) return false;

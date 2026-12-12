@@ -66,11 +66,19 @@ export const GMS_EQUIP_IDS: ReadonlySet<number> = new Set([
  *  items under these ids. Hair is keyed by style (id / 10, any color); faces by
  *  their base id (family base + style, any eye color). */
 export const MCW1_HAIR_STYLES: ReadonlySet<number> = new Set([3086, 3087, 3088, 3089, 3090, 3183, 3184, 3185, 3186, 3187]);
-export const MCW1_FACE_IDS: ReadonlySet<number> = new Set([20028, 20029, 20030, 20031, 20032, 20033, 20034, 20035, 21030, 21031, 21032, 21033, 21034, 21035, 21036, 21037]);
+export const MCW1_FACE_IDS: ReadonlySet<number> = new Set([20026, 20027, 20028, 20029, 20030, 20031, 20032, 20033, 20034, 20035, 21030, 21031, 21032, 21033, 21034, 21035, 21036, 21037]);
 
 /** Classic cosmetics with no art at their own id: the same look under a retail id (catalog `art`).
  *  Hair keyed by style (id / 10), faces by base id; art id is the color-0 id (hair +color, face +color*100). */
 export const COSMETIC_ART: Readonly<Record<number, { id: number; region: string; version: string }>> = {
+  20036: { id: 20036, region: 'MCW', version: '1.2' },
+  20037: { id: 20037, region: 'MCW', version: '1.2' },
+  20038: { id: 20038, region: 'MCW', version: '1.2' },
+  20039: { id: 20039, region: 'MCW', version: '1.2' },
+  20040: { id: 20040, region: 'MCW', version: '1.2' },
+  21038: { id: 21038, region: 'MCW', version: '1.2' },
+  21039: { id: 21039, region: 'MCW', version: '1.2' },
+  21040: { id: 21040, region: 'MCW', version: '1.2' },
   3306: { id: 33810, region: 'GMS', version: '270' }, // Melon Hair
   3091: { id: 30880, region: 'GMS', version: '270' }, // Unbalanced
   3303: { id: 33600, region: 'GMS', version: '270' }, // Shaggy Star Hair
