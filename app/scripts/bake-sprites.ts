@@ -33,7 +33,7 @@ for (const [idStr, meta] of Object.entries<any>(catalog.items)) {
   const faceBase = Number(idStr) >= 21000 ? 21000 : 20000;
   for (let color = 0; color < 9; color++) {
     const id = faceBase + color * 100 + (Number(idStr) % 100);
-    artAliases.set(id, { id, artId: meta.art.id + color * 100, src: meta.art.region });
+    artAliases.set(id, { id, artId: meta.art.id + color * 100, src: meta.art.version === '1.2' ? 'MCW12' : meta.art.region });
   }
 }
 

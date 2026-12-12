@@ -1126,6 +1126,14 @@ for (const item of dump) {
 }
 if (unreleasedSkipped) console.log(`Skipped ${unreleasedSkipped} unreleased beauty records with no sprite source`);
 
+// These Classic face ids hold different faces in GMS 270 (20036 is Aran Face there); their art is MCW/1.2.
+for (const id of [20036, 20037, 20038, 20039, 20040, 21038, 21039, 21040]) {
+  const face = fastCatalog.items[id];
+  if (!face) throw new Error(`Missing MCW/1.2 face ${id}`);
+  face.art = { id, region: 'MCW', version: '1.2' };
+  delete face.src;
+}
+
 // Sort index arrays alphabetically by entity name
 const sortHairs = (a: number, b: number) => fastCatalog.styles[a].name.localeCompare(fastCatalog.styles[b].name);
 const sortItems = (a: number, b: number) => fastCatalog.items[a].name.localeCompare(fastCatalog.items[b].name);
