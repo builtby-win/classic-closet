@@ -85,5 +85,5 @@ export function readEffectPng(effect: PackedEffect): Buffer {
   const image = effect.image ?? '';
   if (DATA_PREFIX.test(image)) return Buffer.from(image.replace(DATA_PREFIX, ''), 'base64');
   if (!image.startsWith(IMG_URL_PREFIX)) throw new Error(`Unknown sprite image reference: ${image.slice(0, 40)}`);
-  return magick([join(IMG_DIR, image.slice(IMG_URL_PREFIX.length)), '-crop', `${effect.w}x${effect.h}+${effect.sx}+${effect.sy}`, '+repage', 'png:-']);
+  return magick([join(IMG_DIR, image.slice(IMG_URL_PREFIX.length)), '-crop', `${effect.w}x${effect.h}+${effect.sx}+${effect.sy}`, '+repage', '-depth', '8', '-interlace', 'none', 'PNG32:-']);
 }
