@@ -12,6 +12,7 @@
     "catalog": "tsx scripts/build-catalog.ts",
     "bake-sprites": "tsx scripts/bake-sprites.ts",
     "bake-skills": "tsx scripts/bake-skills.ts",
+    "migrate-sprites": "tsx scripts/migrate-sprites-to-webp.ts",
     "update-banners": "tsx scripts/update-banners.ts",
     "review-crate": "tsx scripts/review-crate.ts",
     "review-hollow": "tsx scripts/review-hollow.ts",

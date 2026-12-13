@@ -11,6 +11,7 @@
  */
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { readEffectPng, type PackedEffect } from './lib/sprite-images';
 import { APPROVALS_PATH, ITEMS_DIR, NEAR_DUPLICATE, ROOT, loadApprovals, loadCatalogItems, signature, similarity, spriteHash, unreviewedItems } from './lib/sprite-review';
 
 const args = process.argv.slice(2);
@@ -58,9 +59,9 @@ const rows = pending.map((p) => {
 }).sort((a, b) => b.twins.length - a.twins.length || Number(a.id) - Number(b.id));
 
 const img = (id: string) => {
-  const frames = JSON.parse(readFileSync(join(ITEMS_DIR, `${id}.json`), 'utf8')).frames as Record<string, Array<{ image: string }>>;
+  const frames = JSON.parse(readFileSync(join(ITEMS_DIR, `${id}.json`), 'utf8')).frames as Record<string, PackedEffect[]>;
   const key = ['stand1:0', 'default:0'].find((k) => frames[k]) ?? Object.keys(frames)[0]!;
-  return `<img src="${frames[key]![0]!.image}" style="image-rendering:pixelated;height:96px">`;
+  return `<img src="data:image/png;base64,${readEffectPng(frames[key]![0]!).toString('base64')}" style="image-rendering:pixelated;height:96px">`;
 };
 const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
 const card = (r: (typeof rows)[number]) => `<div class="c${r.twins.length ? ' dup' : ''}">

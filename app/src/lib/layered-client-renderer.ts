@@ -21,7 +21,21 @@ interface BaseManifest {
   frames: Record<string, BaseFrame>;
 }
 
-interface EffectRecord {
+/** An image reference: a whole file, or (sx/sy/w/h) a rectangle of a baked atlas. */
+interface SpriteRef {
+  image: string;
+  sx?: number;
+  sy?: number;
+  w?: number;
+  h?: number;
+}
+
+type Sprite = HTMLImageElement | HTMLCanvasElement;
+
+const spriteWidth = (sprite: Sprite) => sprite instanceof HTMLImageElement ? sprite.naturalWidth : sprite.width;
+const spriteHeight = (sprite: Sprite) => sprite instanceof HTMLImageElement ? sprite.naturalHeight : sprite.height;
+
+interface EffectRecord extends SpriteRef {
   image: string;
   origin?: Point;
   mapOffset?: Record<string, Point>;
@@ -41,6 +55,7 @@ export const MOTION_ANIMS = new Set(['walk1', 'walk2', 'prone', ...Object.keys(A
 const records = new Map<string, Promise<ItemRecord | null>>();
 const motionRecords = new Map<number, Promise<ItemRecord | null>>();
 const images = new Map<string, Promise<HTMLImageElement>>();
+const spriteCache = new Map<string, Promise<Sprite>>();
 let baseManifest: Promise<BaseManifest | null> | null = null;
 
 const BAKED_FALLBACK_ACTIONS = new Set(['stand1', 'stand2', 'alert', 'jump', 'default']);
@@ -118,8 +133,10 @@ export async function faceExpressionSprites(id: number): Promise<Record<string, 
   const sprites: Record<string, string> = {};
   for (const [key, effects] of Object.entries(record?.frames ?? {})) {
     const [name, frame] = key.split(':');
-    const image = effects[0]?.image;
-    if (name && frame === '0' && image) sprites[name] = image;
+    const ref = effects[0];
+    if (!name || frame !== '0' || !ref?.image) continue;
+    const source = await localSprite(ref);
+    sprites[name] = source instanceof HTMLImageElement ? source.src : source.toDataURL('image/png');
   }
   return sprites;
 }
@@ -146,6 +163,24 @@ function localBase(): Promise<BaseManifest | null> {
       .catch(() => null);
   }
   return baseManifest;
+}
+
+/** The sprite a record points at: a whole image, or the atlas rectangle cropped once into its own canvas. */
+function localSprite(ref: SpriteRef): Promise<Sprite> {
+  if (ref.w == null) return localImage(ref.image);
+  const key = `${ref.image}#${ref.sx},${ref.sy},${ref.w},${ref.h}`;
+  const cached = spriteCache.get(key);
+  if (cached) return cached;
+  const request = localImage(ref.image).then((atlas) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = ref.w!;
+    canvas.height = ref.h!;
+    canvas.getContext('2d')!.drawImage(atlas, ref.sx ?? 0, ref.sy ?? 0, ref.w!, ref.h!, 0, 0, ref.w!, ref.h!);
+    return canvas;
+  });
+  spriteCache.set(key, request);
+  request.catch(() => spriteCache.delete(key));
+  return request;
 }
 
 function localImage(src: string): Promise<HTMLImageElement> {
@@ -213,16 +248,16 @@ export async function renderLayeredCharacter(
     missing.push(look.skin);
   } else {
     // Start every image request up front; the loops below then await cached promises.
-    for (const layers of [frame.body, frame.head]) for (const effect of layers) localImage(effect.image).catch(() => {});
+    for (const layers of [frame.body, frame.head]) for (const effect of layers) localSprite(effect).catch(() => {});
     for (const layers of [frame.body, frame.head]) {
       for (let index = 0; index < layers.length; index++) {
         const effect = layers[index]!;
         try {
-          const image = await localImage(effect.image);
+          const image = await localSprite(effect);
           spriteLayers.push({
             key: `base:${effect.part}:${effect.name}`,
             itemKey: 'base', part: effect.part, name: effect.name, image,
-            width: image.naturalWidth, height: image.naturalHeight,
+            width: spriteWidth(image), height: spriteHeight(image),
             origin: effect.origin ?? { x: 0, y: 0 },
             map: effect.mapOffset ?? {},
             z: effect.position ?? 'body',
@@ -254,7 +289,7 @@ export async function renderLayeredCharacter(
 
   for (const { selection, record } of loaded) {
     if (!record) continue;
-    for (const effect of frameEffects(record, look, selection.face ?? false)) localImage(effect.image).catch(() => {});
+    for (const effect of frameEffects(record, look, selection.face ?? false)) localSprite(effect).catch(() => {});
   }
 
   for (const { selection, record } of loaded) {
@@ -263,7 +298,7 @@ export async function renderLayeredCharacter(
     for (let index = 0; index < effects.length; index++) {
       const effect = effects[index]!;
       try {
-        const source = await localImage(effect.image);
+        const source = await localSprite(effect);
         // Mystery Palette dye applies to worn equipment only; hair and face use color variants.
         const dye = selection.face || selection.hair ? undefined : look.dyes?.[selection.id];
         const image = dye ? dyedSprite(source, dye) : source;
@@ -271,7 +306,7 @@ export async function renderLayeredCharacter(
           key: `${selection.id}:${effect.position ?? 'default'}:${index}`,
           itemKey: String(selection.id), part: selection.part,
           name: effect.position ?? 'default', image,
-          width: source.naturalWidth, height: source.naturalHeight,
+          width: spriteWidth(source), height: spriteHeight(source),
           origin: effect.origin ?? { x: 0, y: 0 }, map: effectMap(effect),
           z: effect.position ?? 'body',
           islot: record.islot, vslot: record.vslot,
