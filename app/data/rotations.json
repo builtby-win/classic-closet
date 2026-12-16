@@ -44,9 +44,17 @@
       "id": "mystery-crate-dec2",
       "label": "Mystery Fashion Crate",
       "start": "2026-12-02",
-      "end": "2026-12-16",
-      "post": "https://www.nexon.com/maplestory/news/sale/48936/classic-world-cash-shop-update-dec-2",
+      "end": "2026-12-23",
+      "post": "https://www.nexon.com/maplestory/news/sale/49468/classic-world-cash-shop-update-dec-16",
       "rates": "https://g.nexonstatic.com/maplestory/cms/v1/general-posts/46331"
+    },
+    {
+      "id": "holiday-crate-dec16",
+      "label": "Holiday Mystery Fashion Crate",
+      "start": "2026-12-16",
+      "end": "2026-12-30",
+      "post": "https://www.nexon.com/maplestory/news/sale/49468/classic-world-cash-shop-update-dec-16",
+      "rates": "https://g.nexonstatic.com/maplestory/cms/v1/general-posts/49178"
     },
     {
       "id": "aurora-s1",
@@ -397,11 +405,23 @@
       "label": "Mystery Fashion Crate",
       "start": "2026-12-02",
       "startAt": "2026-12-02T08:00:00Z",
-      "end": "2026-12-16",
-      "endAt": "2026-12-16T07:59:00Z",
-      "note": "3,500 NX · 11× 35,000 NX · 7-day duration · Dec 2 08:00 – Dec 16 07:59 UTC",
-      "post": "https://www.nexon.com/maplestory/news/sale/48936/classic-world-cash-shop-update-dec-2",
+      "end": "2026-12-23",
+      "endAt": "2026-12-23T07:59:00Z",
+      "note": "3,500 NX · 11× 35,000 NX · 7-day duration · Dec 2 08:00 – Dec 23 07:59 UTC (extended Dec 16)",
+      "post": "https://www.nexon.com/maplestory/news/sale/49468/classic-world-cash-shop-update-dec-16",
       "rates": "https://g.nexonstatic.com/maplestory/cms/v1/general-posts/46331"
+    },
+    {
+      "id": "holiday-crate-dec16",
+      "type": "crate",
+      "label": "Holiday Mystery Fashion Crate",
+      "start": "2026-12-16",
+      "startAt": "2026-12-16T08:00:00Z",
+      "end": "2026-12-30",
+      "endAt": "2026-12-30T07:59:00Z",
+      "note": "4,900 NX · 11× 49,000 NX · 7-day duration · Dec 16 08:00 – Dec 30 07:59 UTC",
+      "post": "https://www.nexon.com/maplestory/news/sale/49468/classic-world-cash-shop-update-dec-16",
+      "rates": "https://g.nexonstatic.com/maplestory/cms/v1/general-posts/49178"
     },
     {
       "id": "black-friday-crate-nov25",

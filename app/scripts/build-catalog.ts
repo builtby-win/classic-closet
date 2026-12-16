@@ -177,6 +177,7 @@ const mystery3Rates = await frozenRates(snapshotsPath, 'mystery-crate-nov18', ()
 const mystery4Rates = await frozenRates(snapshotsPath, 'mystery-crate-dec2', () => rateTable(46331, 'upcoming'));
 const halloweenRates = await rateTable(46524);
 const blackFridayRates = await rateTable(48411);
+const holidayRates = await rateTable(49178);
 const auroraRates = await rateTable(45659);
 console.log(`rates fetched: founder=${founderRates.size} mystery=${mysteryRates.size} mystery2=${mystery2Rates.size} mystery3=${mystery3Rates.size} mystery4=${mystery4Rates.size} halloween=${halloweenRates.size} aurora=${auroraRates.size}`);
 
@@ -352,11 +353,13 @@ async function iconHash(id: number): Promise<string> {
 
 /** Same-name items with different art must be pinned by a human, never picked by name. */
 async function assertNoAmbiguousNames(): Promise<void> {
+  const bad: string[] = [];
   for (const { name, a, b } of nameCollisions) {
     if ((await iconHash(a.id)) !== (await iconHash(b.id))) {
-      throw new Error(`ambiguous crate item name "${name}": GMS ${a.id} and ${b.id} are both ${a.typeInfo.subCategory} with different art. Pin the right id in data/nexon-overlay.json -> pins (verify art in the cash shop first).`);
+      bad.push(`"${name}": GMS ${a.id} and ${b.id} are both ${a.typeInfo.subCategory} with different art`);
     }
   }
+  if (bad.length) throw new Error(`ambiguous crate item names. Pin the right id in data/nexon-overlay.json -> pins (verify art in the cash shop first):\n  ${bad.join('\n  ')}`);
 }
 
 function resolveCrateItem(rawName: string): Array<{ item: RawItem | GmsItem; src: AssetSource | undefined }> {
@@ -481,6 +484,7 @@ const fastCatalog: FastCatalog = {
       'halloween-crate': { m: [], f: [], u: [] },
       'aurora-crate': { m: [], f: [], u: [] },
       'black-friday-crate': { m: [], f: [], u: [] },
+      'holiday-crate': { m: [], f: [], u: [] },
       'cover-10day': { m: [], f: [], u: [] },
       'classic-equips': { m: [], f: [], u: [] },
       'unreleased': { m: [], f: [], u: [] },
@@ -829,6 +833,35 @@ for (const banner of rotations.current) {
           src,
         };
         fastCatalog.indexes.groups['black-friday-crate'][sex].push(hit.id);
+        fastCatalog.indexes.search.push({
+          id: hit.id,
+          name: hit.name,
+          sub: hit.typeInfo.subCategory,
+          sex,
+        });
+      }
+    }
+  }
+
+  // Equips (Dec 16 Holiday Mystery Fashion Crate, rates post 49178)
+  if (banner.id === 'holiday-crate-dec16') {
+    for (const [name, rate] of holidayRates) {
+      const resolved = resolveCrateItem(name);
+      if (!resolved.length) logCrateMiss(name);
+      for (const { item: hit, src } of resolved) {
+        if (hit.typeInfo.overallCategory !== 'Equip') continue;
+        const sex = sexOf(hit);
+        fastCatalog.items[hit.id] = {
+          name: hit.name,
+          sub: hit.typeInfo.subCategory,
+          sex,
+          bannerId: banner.id,
+          attainable: true,
+          group: 'holiday-crate',
+          rate,
+          src,
+        };
+        fastCatalog.indexes.groups['holiday-crate'][sex].push(hit.id);
         fastCatalog.indexes.search.push({
           id: hit.id,
           name: hit.name,
