@@ -2114,7 +2114,7 @@ export default function PlaygroundIsland() {
                   >
                     {currentWieldOptions.length > 1 && (
                       <>
-                        <div className="stage-pop-label">Wield current skin as</div>
+                        <div className="stage-pop-label">Wield as</div>
                         <div className="stage-pop-list">
                           {currentWieldOptions.map((choice) => (
                             <button
@@ -2130,9 +2130,9 @@ export default function PlaygroundIsland() {
                             </button>
                           ))}
                         </div>
-                        <div className="stage-pop-sep" />
                       </>
                     )}
+                    {currentWieldOptions.length <= 1 && (<>
                     <div className="stage-pop-label">Weapon type</div>
                     <div className="stage-pop-list">
                       {WEAPON_GROUPS.map((group) => (
@@ -2154,6 +2154,7 @@ export default function PlaygroundIsland() {
                         </button>
                       ))}
                     </div>
+                    </>)}
                     <div className="stage-pop-sep" />
                     <button
                       type="button"
