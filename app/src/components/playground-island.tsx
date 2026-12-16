@@ -377,6 +377,14 @@ export default function PlaygroundIsland() {
     });
   }, []);
 
+  // Keep the Type filter on the worn weapon's stance group when the wield type changes.
+  const wornWeaponSub = weaponSubOf(getItem(CATALOG, look.items.Weapon), look.wield);
+  useEffect(() => {
+    const group = wornWeaponSub ? WEAPON_GROUPS.find((g) => g.subs.includes(wornWeaponSub)) : undefined;
+    if (group && weaponGroup && group.id !== weaponGroup) setWeaponGroup(group.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only follow the worn type; manual filter picks must stick
+  }, [wornWeaponSub]);
+
   // Filtering by weapon type also wields the worn multi-type skin as that type.
   const chooseWeaponGroup = useCallback((group: string | null) => {
     setWeaponGroup(group);
@@ -1998,6 +2006,21 @@ export default function PlaygroundIsland() {
                 <svg viewBox="0 0 24 24" width="16" height="16" fill={outfits.current ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
                 {outfits.current ? 'Saved' : 'Save'}
               </button>
+            </div>
+          )}
+          {!comparing && !controller && recents.length > 0 && (
+            <div className="pg-recent" role="toolbar" aria-label="Recently changed items">
+              {recents.map((id) => {
+                const meta = getItem(CATALOG, id);
+                const worn = Object.values(look.items).includes(id);
+                return (
+                  <button key={id} type="button" className={worn ? 'worn' : undefined} aria-pressed={worn} title={meta?.name ?? `#${id}`}
+                    aria-label={`${worn ? 'Wearing' : 'Wear'} ${meta?.name ?? id}`}
+                    onClick={() => { if (!worn && meta) wearItemById(id, meta.sub); }}>
+                    <img src={iconURL(id)} alt="" draggable={false} onError={(e) => { const next = iconFallbackURL(e.currentTarget.src); if (next) e.currentTarget.src = next; else e.currentTarget.style.visibility = 'hidden'; }} />
+                  </button>
+                );
+              })}
             </div>
           )}
           {!controller && (

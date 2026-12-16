@@ -35,6 +35,7 @@ import {
   TWO_HAND_SUBS,
   weaponPoses,
   weaponSubOf,
+  WEAPON_GROUPS,
   weaponInGroup,
   wieldForGroup,
   weaponVariant,
@@ -295,6 +296,14 @@ export default function FashionIsland() {
       return poses.some((p) => p.anim === l.anim) ? { ...l, wield, items } : { ...l, wield, items, anim: poses[0]!.anim, frame: 0 };
     });
   }, []);
+
+  // Keep the Type filter on the worn weapon's stance group when the wield type changes.
+  const wornWeaponSub = weaponSubOf(getItem(CATALOG, look.items.Weapon), look.wield);
+  useEffect(() => {
+    const group = wornWeaponSub ? WEAPON_GROUPS.find((g) => g.subs.includes(wornWeaponSub)) : undefined;
+    if (group && weaponGroup && group.id !== weaponGroup) setWeaponGroup(group.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only follow the worn type; manual filter picks must stick
+  }, [wornWeaponSub]);
 
   // Filtering by weapon type also wields the worn multi-type skin as that type.
   const chooseWeaponGroup = useCallback((group: string | null) => {

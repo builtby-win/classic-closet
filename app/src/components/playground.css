@@ -19,7 +19,7 @@ input.name-tag.editing { width: 150px; border: 1px solid var(--accent); font-fam
 @media (min-width: 900px) { .pg-bar { bottom: -16px; } }
 /* The phone stage is short: let the bar use the stage's bottom padding so it clears the name row. */
 @media (max-width: 899px) { .pg-bar { bottom: -12px; left: calc(50% - 50vw + 8px); right: calc(50% - 50vw + 8px); gap: 6px; } }
-.pg-recent { flex: 1 1 0; min-width: 0; display: flex; gap: 6px; padding: 2px; overflow-x: auto; scrollbar-width: none; }
+.pg-recent { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); z-index: 3; max-width: calc(100% - 16px); display: flex; gap: 6px; padding: 2px; overflow-x: auto; scrollbar-width: none; }
 .pg-recent::-webkit-scrollbar { display: none; }
 .pg-recent button { flex: none; width: 34px; height: 34px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); line-height: 0; cursor: pointer; }
 .pg-recent button:hover { border-color: rgba(245,166,35,0.5); }

@@ -201,6 +201,31 @@
       "id": 1702004,
       "types": ["One-Handed Sword", "One-Handed Axe", "One-Handed Blunt Weapon", "Dagger", "Wand", "Staff", "Two-Handed Sword", "Two-Handed Axe", "Two-Handed Blunt", "Spear", "Pole Arm", "Bow", "Crossbow", "Claw"],
       "note": "Angel Wand (Founder's crate 1.00%): GMS 270 description reads 'can be equipped over any weapon'; base frame book ships stand1/stand2 + every attack, so all families share base art (all variant codes 0)."
+    },
+    {
+      "id": 1702008,
+      "types": ["One-Handed Sword", "One-Handed Axe", "One-Handed Blunt Weapon", "Dagger", "Wand", "Staff", "Two-Handed Sword", "Two-Handed Axe", "Two-Handed Blunt", "Spear", "Pole Arm", "Bow", "Crossbow", "Claw"],
+      "note": "Santa Sack (Holiday crate): Nexon sale post says it can be equipped with any weapon; all families share base art."
+    },
+    {
+      "id": 1702121,
+      "types": ["One-Handed Sword", "One-Handed Axe", "One-Handed Blunt Weapon", "Dagger", "Wand", "Staff", "Two-Handed Sword", "Two-Handed Axe", "Two-Handed Blunt", "Spear", "Pole Arm", "Bow", "Crossbow", "Claw"],
+      "note": "White Seal Pillow (Holiday crate): Nexon sale post says it can be equipped with any weapon; all families share base art."
+    },
+    {
+      "id": 1702209,
+      "types": ["One-Handed Sword", "One-Handed Axe", "One-Handed Blunt Weapon", "Dagger", "Wand", "Staff", "Two-Handed Sword", "Two-Handed Axe", "Two-Handed Blunt", "Spear", "Pole Arm", "Bow", "Crossbow", "Claw"],
+      "note": "Rudolph Stick (Holiday crate): Nexon sale post says it can be equipped with any weapon; all families share base art."
+    },
+    {
+      "id": 1702210,
+      "types": ["One-Handed Sword", "One-Handed Axe", "One-Handed Blunt Weapon", "Dagger", "Wand", "Staff", "Two-Handed Sword", "Two-Handed Axe", "Two-Handed Blunt", "Spear", "Pole Arm", "Bow", "Crossbow", "Claw"],
+      "note": "Santa Buddy (Holiday crate): Nexon sale post says it can be equipped with any weapon; all families share base art."
+    },
+    {
+      "id": 1702328,
+      "types": ["One-Handed Sword", "One-Handed Axe", "One-Handed Blunt Weapon", "Dagger", "Wand", "Staff", "Two-Handed Sword", "Two-Handed Axe", "Two-Handed Blunt", "Spear", "Pole Arm", "Bow", "Crossbow", "Claw"],
+      "note": "Pink Angel Syringe (Dec 2 crate): Nexon sale post says it can be equipped with any weapon; all families share base art."
     }
   ],
   "hide": [
