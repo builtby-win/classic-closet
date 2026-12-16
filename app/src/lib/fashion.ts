@@ -104,6 +104,7 @@ export type SectionId =
   | 'mystery-crate-3'
   | 'mystery-crate-4'
   | 'black-friday-crate'
+  | 'holiday-crate'
   | 'halloween-crate'
   | 'aurora-crate'
   | 'cover-10day'
@@ -326,6 +327,7 @@ export function stanceForWeapon(sub: string | undefined, currentAnim: string): {
 export const GROUP_RANK: Record<string, number> = {
   'mystery-crate-4': 0,
   'black-friday-crate': 0,
+  'holiday-crate': 0,
   'mystery-crate-3': 1,
   'cover-10day': 2,
   'aurora-crate': 3,
@@ -364,6 +366,7 @@ export const GROUP_SHORT: Record<string, string> = {
   'mystery-crate-3': 'Mystery',
   'mystery-crate-4': 'Mystery',
   'black-friday-crate': 'Black Friday',
+  'holiday-crate': 'Holiday',
   'halloween-crate': 'Halloween',
   'aurora-crate': 'Aurora',
   'style-coupon': 'Style',

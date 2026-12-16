@@ -10,6 +10,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
+import { readEffectPng, type PackedEffect } from './sprite-images';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const ITEMS_DIR = join(ROOT, 'public', 'sprites', 'items');
@@ -52,10 +53,10 @@ export function unreviewedItems(): Array<{ id: string; hash: string; item: Catal
 
 /** Pixels of the item's idle frame as RGBA, or null (missing / unsupported PNG). */
 function idleFrame(id: string): { w: number; h: number; px: Buffer } | null {
-  const frames = JSON.parse(readFileSync(join(ITEMS_DIR, `${id}.json`), 'utf8')).frames as Record<string, Array<{ image: string }>>;
+  const frames = JSON.parse(readFileSync(join(ITEMS_DIR, `${id}.json`), 'utf8')).frames as Record<string, PackedEffect[]>;
   const key = ['stand1:0', 'default:0'].find((k) => frames[k]) ?? Object.keys(frames)[0];
-  const image = key && frames[key]?.[0]?.image;
-  return image ? decodePng(Buffer.from(image.replace(/^data:image\/png;base64,/, ''), 'base64')) : null;
+  const effect = key ? frames[key]?.[0] : undefined;
+  return effect?.image ? decodePng(readEffectPng(effect)) : null;
 }
 
 /** Minimal decoder for the 8-bit RGBA non-interlaced PNGs the bake produces. */

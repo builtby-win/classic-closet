@@ -26,7 +26,17 @@
     { "name": "Red Ribbon Shoes", "id": 1071032, "src": "GMS", "note": "Black Friday crate. 1071032 and 1071040 have identical icons; lower id kept so the 3.00% rate is not double-counted." },
     { "name": "Elizabeth Gloves", "id": 1081006, "src": "GMS", "note": "Black Friday crate. 1081006 and 1081007 have identical icons; lower id kept so the 2.00% rate is not double-counted." },
     { "name": "Lucia Cape", "id": 1102373, "src": "GMS", "note": "Black Friday crate. 1102373 and 1102419 have identical icons; lower id kept so the 2.50% rate is not double-counted." },
-    { "name": "Elizabeth Fan", "id": 1702291, "src": "GMS", "note": "Black Friday crate. 1701000 and 1702291 render the same pink fan; 1702291 kept because it sits in the 1702xxx cash-weapon range like Alien Mug, Slime Stick and Strawberry Basket." }
+    { "name": "Elizabeth Fan", "id": 1702291, "src": "GMS", "note": "Black Friday crate. 1701000 and 1702291 render the same pink fan; 1702291 kept because it sits in the 1702xxx cash-weapon range like Alien Mug, Slime Stick and Strawberry Basket." },
+    { "name": "Rudi's Hat", "id": 1004048, "src": "GMS", "note": "Holiday crate. GMS 270 holds two same-name hats: 1004048 is the antlered reindeer cap matching the Nexon Dec-16 Rudi set render, 1004833 is an unrelated bow-shaped hat. Reviewed 2026-12-15." },
+    { "name": "Santa Boy Hat", "id": 1000026, "src": "GMS", "note": "Holiday crate. Same-name GMS cash items render identical icons; lowest id kept so the rate is not double-counted. Reviewed 2026-12-15." },
+    { "name": "Santa Girl Hat", "id": 1001036, "src": "GMS", "note": "Holiday crate. Same-name GMS cash items render identical icons; lowest id kept so the rate is not double-counted. Reviewed 2026-12-15." },
+    { "name": "Snowman Mask", "id": 1002479, "src": "GMS", "note": "Holiday crate. Same-name GMS cash items render identical icons; lowest id kept so the rate is not double-counted. Reviewed 2026-12-15." },
+    { "name": "Santa Boy Overall", "id": 1050119, "src": "GMS", "note": "Holiday crate. Same-name GMS cash items render identical icons; lowest id kept so the rate is not double-counted. Reviewed 2026-12-15." },
+    { "name": "Santa Girl Overall", "id": 1051131, "src": "GMS", "note": "Holiday crate. Same-name GMS cash items render identical icons; lowest id kept so the rate is not double-counted. Reviewed 2026-12-15." },
+    { "name": "Snowman Costume", "id": 1052046, "src": "GMS", "note": "Holiday crate. Same-name GMS cash items render identical icons; lowest id kept so the rate is not double-counted. Reviewed 2026-12-15." },
+    { "name": "Santa Boy Boots", "id": 1070005, "src": "GMS", "note": "Holiday crate. Same-name GMS cash items render identical icons; lowest id kept so the rate is not double-counted. Reviewed 2026-12-15." },
+    { "name": "Santa Girl Boots", "id": 1071016, "src": "GMS", "note": "Holiday crate. Same-name GMS cash items render identical icons; lowest id kept so the rate is not double-counted. Reviewed 2026-12-15." },
+    { "name": "Snowman Gloves", "id": 1082155, "src": "GMS", "note": "Holiday crate. Same-name GMS cash items render identical icons; lowest id kept so the rate is not double-counted. Reviewed 2026-12-15." }
   ],
   "artAliases": [
     {
@@ -191,6 +201,31 @@
       "id": 1702004,
       "types": ["One-Handed Sword", "One-Handed Axe", "One-Handed Blunt Weapon", "Dagger", "Wand", "Staff", "Two-Handed Sword", "Two-Handed Axe", "Two-Handed Blunt", "Spear", "Pole Arm", "Bow", "Crossbow", "Claw"],
       "note": "Angel Wand (Founder's crate 1.00%): GMS 270 description reads 'can be equipped over any weapon'; base frame book ships stand1/stand2 + every attack, so all families share base art (all variant codes 0)."
+    },
+    {
+      "id": 1702008,
+      "types": ["One-Handed Sword", "One-Handed Axe", "One-Handed Blunt Weapon", "Dagger", "Wand", "Staff", "Two-Handed Sword", "Two-Handed Axe", "Two-Handed Blunt", "Spear", "Pole Arm", "Bow", "Crossbow", "Claw"],
+      "note": "Santa Sack (Holiday crate): Nexon sale post says it can be equipped with any weapon; all families share base art."
+    },
+    {
+      "id": 1702121,
+      "types": ["One-Handed Sword", "One-Handed Axe", "One-Handed Blunt Weapon", "Dagger", "Wand", "Staff", "Two-Handed Sword", "Two-Handed Axe", "Two-Handed Blunt", "Spear", "Pole Arm", "Bow", "Crossbow", "Claw"],
+      "note": "White Seal Pillow (Holiday crate): Nexon sale post says it can be equipped with any weapon; all families share base art."
+    },
+    {
+      "id": 1702209,
+      "types": ["One-Handed Sword", "One-Handed Axe", "One-Handed Blunt Weapon", "Dagger", "Wand", "Staff", "Two-Handed Sword", "Two-Handed Axe", "Two-Handed Blunt", "Spear", "Pole Arm", "Bow", "Crossbow", "Claw"],
+      "note": "Rudolph Stick (Holiday crate): Nexon sale post says it can be equipped with any weapon; all families share base art."
+    },
+    {
+      "id": 1702210,
+      "types": ["One-Handed Sword", "One-Handed Axe", "One-Handed Blunt Weapon", "Dagger", "Wand", "Staff", "Two-Handed Sword", "Two-Handed Axe", "Two-Handed Blunt", "Spear", "Pole Arm", "Bow", "Crossbow", "Claw"],
+      "note": "Santa Buddy (Holiday crate): Nexon sale post says it can be equipped with any weapon; all families share base art."
+    },
+    {
+      "id": 1702328,
+      "types": ["One-Handed Sword", "One-Handed Axe", "One-Handed Blunt Weapon", "Dagger", "Wand", "Staff", "Two-Handed Sword", "Two-Handed Axe", "Two-Handed Blunt", "Spear", "Pole Arm", "Bow", "Crossbow", "Claw"],
+      "note": "Pink Angel Syringe (Dec 2 crate): Nexon sale post says it can be equipped with any weapon; all families share base art."
     }
   ],
   "hide": [

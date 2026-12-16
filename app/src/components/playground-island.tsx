@@ -377,6 +377,14 @@ export default function PlaygroundIsland() {
     });
   }, []);
 
+  // Keep the Type filter on the worn weapon's stance group when the wield type changes.
+  const wornWeaponSub = weaponSubOf(getItem(CATALOG, look.items.Weapon), look.wield);
+  useEffect(() => {
+    const group = wornWeaponSub ? WEAPON_GROUPS.find((g) => g.subs.includes(wornWeaponSub)) : undefined;
+    if (group && weaponGroup && group.id !== weaponGroup) setWeaponGroup(group.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only follow the worn type; manual filter picks must stick
+  }, [wornWeaponSub]);
+
   // Filtering by weapon type also wields the worn multi-type skin as that type.
   const chooseWeaponGroup = useCallback((group: string | null) => {
     setWeaponGroup(group);
@@ -588,7 +596,7 @@ export default function PlaygroundIsland() {
   }, [genderOnly, liveOnly, sourceFilter, look.sex, dropNow]);
 
   const equipSections = useMemo(() => {
-    const ids = [...new Set(['founder-crate', 'halloween-crate', 'mystery-crate', 'mystery-crate-2', 'mystery-crate-3', 'mystery-crate-4', 'black-friday-crate', 'aurora-crate', 'cover-10day', 'classic-equips', 'unreleased'].flatMap(getGroupEquips))]
+    const ids = [...new Set(['founder-crate', 'halloween-crate', 'mystery-crate', 'mystery-crate-2', 'mystery-crate-3', 'mystery-crate-4', 'black-friday-crate', 'holiday-crate', 'aurora-crate', 'cover-10day', 'classic-equips', 'unreleased'].flatMap(getGroupEquips))]
       .filter((id) => !!CATALOG.items[id]);
     return EQUIP_SECTIONS.map((section) => ({
       ...section,
@@ -726,8 +734,8 @@ export default function PlaygroundIsland() {
       buckets.set(key, list);
     }
     const order = job !== 'All'
-      ? ['antennae', 'mystery-crate-4', 'black-friday-crate', 'mystery-crate-3', 'cover-10day', 'aurora-crate', 'classic-equips', 'mystery-crate-2', 'mystery-crate', 'halloween-crate', 'founder-crate', 'expired', 'unreleased', 'off-job']
-      : ['antennae', 'mystery-crate-4', 'black-friday-crate', 'mystery-crate-3', 'cover-10day', 'aurora-crate', 'mystery-crate-2', 'mystery-crate', 'halloween-crate', 'founder-crate', 'expired', 'unreleased', 'classic-equips'];
+      ? ['antennae', 'holiday-crate', 'mystery-crate-4', 'black-friday-crate', 'mystery-crate-3', 'cover-10day', 'aurora-crate', 'classic-equips', 'mystery-crate-2', 'mystery-crate', 'halloween-crate', 'founder-crate', 'expired', 'unreleased', 'off-job']
+      : ['antennae', 'holiday-crate', 'mystery-crate-4', 'black-friday-crate', 'mystery-crate-3', 'cover-10day', 'aurora-crate', 'mystery-crate-2', 'mystery-crate', 'halloween-crate', 'founder-crate', 'expired', 'unreleased', 'classic-equips'];
     const groups = order
       .filter((key) => (buckets.get(key)?.length ?? 0) > 0)
       .map((key) => {
@@ -743,6 +751,7 @@ export default function PlaygroundIsland() {
           : key === 'mystery-crate-3' ? 'Mystery Fashion Crate · Nov 18'
           : key === 'mystery-crate-4' ? 'Mystery Fashion Crate · Dec 2'
           : key === 'black-friday-crate' ? 'Black Friday Mystery Fashion Crate'
+          : key === 'holiday-crate' ? 'Holiday Mystery Fashion Crate'
           : key === 'cover-10day' ? '10-Day Covers'
           : key === 'aurora-crate' ? 'Aurora Stamp Shop'
           : key === 'off-job' ? `Off-job · ${job}` : key === 'expired' ? 'Past NX rotation' : key === 'unreleased' ? 'Unreleased NX · Preview only' : 'Regular Job Equips';
@@ -993,6 +1002,26 @@ export default function PlaygroundIsland() {
         daysLeft: days,
         ...bannerPhase(mc3),
         items: crateItems('mystery-crate-3'),
+      });
+    }
+
+    // 1c3. Holiday Mystery Fashion Crate (Dec 16)
+    const hol = CATALOG.banners['holiday-crate-dec16'];
+    if (hol) {
+      const days = getDays(hol.end);
+      list.push({
+        id: hol.id,
+        label: hol.label,
+        type: 'crate',
+        typeLabel: 'Holiday Crate · Dec 16',
+        start: hol.start,
+        end: hol.end,
+        note: hol.note,
+        post: hol.post,
+        rates: hol.rates,
+        daysLeft: days,
+        ...bannerPhase(hol),
+        items: crateItems('holiday-crate'),
       });
     }
 
@@ -1791,6 +1820,8 @@ export default function PlaygroundIsland() {
             ? 'Mystery Crate · Dec 2'
           : catSec === 'black-friday-crate'
             ? 'Black Friday Crate'
+          : catSec === 'holiday-crate'
+            ? 'Holiday Crate'
           : catSec === 'aurora-crate'
             ? 'Aurora Crate'
             : '10-Day Covers · 700–1,200 NX');
@@ -1977,6 +2008,21 @@ export default function PlaygroundIsland() {
               </button>
             </div>
           )}
+          {!comparing && !controller && recents.length > 0 && (
+            <div className="pg-recent" role="toolbar" aria-label="Recently changed items">
+              {recents.map((id) => {
+                const meta = getItem(CATALOG, id);
+                const worn = Object.values(look.items).includes(id);
+                return (
+                  <button key={id} type="button" className={worn ? 'worn' : undefined} aria-pressed={worn} title={meta?.name ?? `#${id}`}
+                    aria-label={`${worn ? 'Wearing' : 'Wear'} ${meta?.name ?? id}`}
+                    onClick={() => { if (!worn && meta) wearItemById(id, meta.sub); }}>
+                    <img src={iconURL(id)} alt="" draggable={false} onError={(e) => { const next = iconFallbackURL(e.currentTarget.src); if (next) e.currentTarget.src = next; else e.currentTarget.style.visibility = 'hidden'; }} />
+                  </button>
+                );
+              })}
+            </div>
+          )}
           {!controller && (
             <div className="pg-bar">
               {comparing ? (
@@ -2068,7 +2114,7 @@ export default function PlaygroundIsland() {
                   >
                     {currentWieldOptions.length > 1 && (
                       <>
-                        <div className="stage-pop-label">Wield current skin as</div>
+                        <div className="stage-pop-label">Wield as</div>
                         <div className="stage-pop-list">
                           {currentWieldOptions.map((choice) => (
                             <button
@@ -2084,9 +2130,9 @@ export default function PlaygroundIsland() {
                             </button>
                           ))}
                         </div>
-                        <div className="stage-pop-sep" />
                       </>
                     )}
+                    {currentWieldOptions.length <= 1 && (<>
                     <div className="stage-pop-label">Weapon type</div>
                     <div className="stage-pop-list">
                       {WEAPON_GROUPS.map((group) => (
@@ -2108,6 +2154,7 @@ export default function PlaygroundIsland() {
                         </button>
                       ))}
                     </div>
+                    </>)}
                     <div className="stage-pop-sep" />
                     <button
                       type="button"
@@ -3154,7 +3201,7 @@ function Tile(props: {
   const isUnreleased = props.bannerId === 'unreleased';
   // Only choice-based acquisition gets a method badge. Random/mystery is the
   // default and the % badge already signals chance, so no dice badge.
-  const randomOnly = props.coupon === 'mystery' || props.bannerId === 'founder-crate-oct26' || props.bannerId === 'mystery-crate-nov26' || props.bannerId === 'mystery-crate-nov4' || props.bannerId === 'mystery-crate-nov18' || props.bannerId === 'mystery-crate-dec2' || props.bannerId === 'black-friday-crate-nov25' || props.bannerId === 'halloween-crate-oct26' || props.bannerId === 'beta-style-sep26';
+  const randomOnly = props.coupon === 'mystery' || props.bannerId === 'founder-crate-oct26' || props.bannerId === 'mystery-crate-nov26' || props.bannerId === 'mystery-crate-nov4' || props.bannerId === 'mystery-crate-nov18' || props.bannerId === 'mystery-crate-dec2' || props.bannerId === 'black-friday-crate-nov25' || props.bannerId === 'holiday-crate-dec16' || props.bannerId === 'halloween-crate-oct26' || props.bannerId === 'beta-style-sep26';
   const showSelect = !randomOnly && !props.rateBadge && !props.rate && (props.coupon === 'signature' || !!banner);
   const isCover = props.bannerId === 'covers-10day-nov26';
   const drop = banner ? dropInfo(banner, Date.now()) : null;

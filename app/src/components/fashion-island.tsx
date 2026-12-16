@@ -35,6 +35,7 @@ import {
   TWO_HAND_SUBS,
   weaponPoses,
   weaponSubOf,
+  WEAPON_GROUPS,
   weaponInGroup,
   wieldForGroup,
   weaponVariant,
@@ -98,6 +99,7 @@ const CRATE_CHIPS = [
   { bannerId: 'mystery-crate-nov18', group: 'mystery-crate-3', icon: '🎁', label: 'Mystery · Nov 18' },
   { bannerId: 'mystery-crate-dec2', group: 'mystery-crate-4', icon: '🎄', label: 'Mystery · Dec 2' },
   { bannerId: 'black-friday-crate-nov25', group: 'black-friday-crate', icon: '🖤', label: 'Black Friday' },
+  { bannerId: 'holiday-crate-dec16', group: 'holiday-crate', icon: '🎅', label: 'Holiday' },
   { bannerId: 'founder-crate-oct26', group: 'founder-crate', icon: '🎖️', label: "Founder's" },
 ] as const;
 /** Tiles a closet rail scrolls through before it hands off to "See all". */
@@ -295,6 +297,14 @@ export default function FashionIsland() {
     });
   }, []);
 
+  // Keep the Type filter on the worn weapon's stance group when the wield type changes.
+  const wornWeaponSub = weaponSubOf(getItem(CATALOG, look.items.Weapon), look.wield);
+  useEffect(() => {
+    const group = wornWeaponSub ? WEAPON_GROUPS.find((g) => g.subs.includes(wornWeaponSub)) : undefined;
+    if (group && weaponGroup && group.id !== weaponGroup) setWeaponGroup(group.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only follow the worn type; manual filter picks must stick
+  }, [wornWeaponSub]);
+
   // Filtering by weapon type also wields the worn multi-type skin as that type.
   const chooseWeaponGroup = useCallback((group: string | null) => {
     setWeaponGroup(group);
@@ -477,7 +487,7 @@ export default function FashionIsland() {
   );
 
   const equipSections = useMemo(() => {
-    const ids = [...new Set(['founder-crate', 'halloween-crate', 'mystery-crate', 'mystery-crate-2', 'mystery-crate-3', 'mystery-crate-4', 'black-friday-crate', 'aurora-crate', 'cover-10day', 'classic-equips', 'unreleased'].flatMap(getGroupEquips))]
+    const ids = [...new Set(['founder-crate', 'halloween-crate', 'mystery-crate', 'mystery-crate-2', 'mystery-crate-3', 'mystery-crate-4', 'black-friday-crate', 'holiday-crate', 'aurora-crate', 'cover-10day', 'classic-equips', 'unreleased'].flatMap(getGroupEquips))]
       .filter((id) => !!CATALOG.items[id]);
     return EQUIP_SECTIONS.map((section) => ({
       ...section,
@@ -609,8 +619,8 @@ export default function FashionIsland() {
       buckets.set(key, list);
     }
     const order = job !== 'All'
-      ? ['classic-equips', 'founder-crate', 'halloween-crate', 'mystery-crate', 'mystery-crate-2', 'mystery-crate-3', 'mystery-crate-4', 'black-friday-crate', 'cover-10day', 'aurora-crate', 'unreleased', 'off-job']
-      : ['founder-crate', 'halloween-crate', 'mystery-crate', 'mystery-crate-2', 'mystery-crate-3', 'mystery-crate-4', 'black-friday-crate', 'cover-10day', 'aurora-crate', 'classic-equips', 'unreleased'];
+      ? ['classic-equips', 'founder-crate', 'halloween-crate', 'mystery-crate', 'mystery-crate-2', 'mystery-crate-3', 'mystery-crate-4', 'black-friday-crate', 'holiday-crate', 'cover-10day', 'aurora-crate', 'unreleased', 'off-job']
+      : ['founder-crate', 'halloween-crate', 'mystery-crate', 'mystery-crate-2', 'mystery-crate-3', 'mystery-crate-4', 'black-friday-crate', 'holiday-crate', 'cover-10day', 'aurora-crate', 'classic-equips', 'unreleased'];
     const groups = order
       .filter((key) => (buckets.get(key)?.length ?? 0) > 0)
       .map((key) => {
@@ -625,6 +635,7 @@ export default function FashionIsland() {
           : key === 'mystery-crate-3' ? 'Mystery Fashion Crate · Nov 18'
           : key === 'mystery-crate-4' ? 'Mystery Fashion Crate · Dec 2'
           : key === 'black-friday-crate' ? 'Black Friday Mystery Fashion Crate'
+          : key === 'holiday-crate' ? 'Holiday Mystery Fashion Crate'
           : key === 'cover-10day' ? '10-Day Covers'
           : key === 'aurora-crate' ? 'Aurora Stamp Shop'
           : key === 'off-job' ? `Off-job · ${job}` : key === 'unreleased' ? 'Not released yet' : 'Job Equips';
@@ -892,6 +903,26 @@ export default function FashionIsland() {
         daysLeft: days,
         ...bannerPhase(mc3),
         items: crateItems('mystery-crate-3'),
+      });
+    }
+
+    // 1c3. Holiday Mystery Fashion Crate (Dec 16)
+    const hol = CATALOG.banners['holiday-crate-dec16'];
+    if (hol) {
+      const days = getDays(hol.end);
+      list.push({
+        id: hol.id,
+        label: hol.label,
+        type: 'crate',
+        typeLabel: 'Holiday Crate · Dec 16',
+        start: hol.start,
+        end: hol.end,
+        note: hol.note,
+        post: hol.post,
+        rates: hol.rates,
+        daysLeft: days,
+        ...bannerPhase(hol),
+        items: crateItems('holiday-crate'),
       });
     }
 
@@ -1502,6 +1533,8 @@ export default function FashionIsland() {
             ? 'Mystery Crate · Dec 2'
           : catSec === 'black-friday-crate'
             ? 'Black Friday Crate'
+          : catSec === 'holiday-crate'
+            ? 'Holiday Crate'
           : catSec === 'aurora-crate'
             ? 'Aurora Crate'
             : '10-Day Covers · 700–1,200 NX');
@@ -2385,7 +2418,7 @@ function Tile(props: {
   const isUnreleased = props.bannerId === 'unreleased';
   // Only choice-based acquisition gets a method badge. Random/mystery is the
   // default and the % badge already signals chance, so no dice badge.
-  const randomOnly = props.coupon === 'mystery' || props.bannerId === 'founder-crate-oct26' || props.bannerId === 'mystery-crate-nov26' || props.bannerId === 'mystery-crate-nov4' || props.bannerId === 'mystery-crate-nov18' || props.bannerId === 'mystery-crate-dec2' || props.bannerId === 'black-friday-crate-nov25' || props.bannerId === 'halloween-crate-oct26' || props.bannerId === 'beta-style-sep26';
+  const randomOnly = props.coupon === 'mystery' || props.bannerId === 'founder-crate-oct26' || props.bannerId === 'mystery-crate-nov26' || props.bannerId === 'mystery-crate-nov4' || props.bannerId === 'mystery-crate-nov18' || props.bannerId === 'mystery-crate-dec2' || props.bannerId === 'black-friday-crate-nov25' || props.bannerId === 'holiday-crate-dec16' || props.bannerId === 'halloween-crate-oct26' || props.bannerId === 'beta-style-sep26';
   const showSelect = !randomOnly && !props.rateBadge && !props.rate && (props.coupon === 'signature' || !!banner);
   const isCover = props.bannerId === 'covers-10day-nov26';
   const drop = banner ? dropInfo(banner, Date.now()) : null;

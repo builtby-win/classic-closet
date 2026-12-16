@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bakeBaseBodies } from './bake-base-layers';
 import { unreviewedItems } from './lib/sprite-review';
+import { packFrames, readEffectPng } from './lib/sprite-images';
 import { EMOTES, EYE_COLORS, faceVariantId, isDefaultOnlyFace } from '../src/lib/fashion';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -53,7 +54,7 @@ function bakeFaceIcons() {
     const image = sprite.frames?.['default:0']?.[0]?.image;
     if (!image) continue;
     const iconId = (Number(id) >= 21000 ? 21000 : 20000) + (Number(id) % 100);
-    writeFileSync(join(FACES_DIR, `${iconId}.png`), Buffer.from(image.replace(/^data:image\/png;base64,/, ''), 'base64'));
+    writeFileSync(join(FACES_DIR, `${iconId}.png`), readEffectPng(sprite.frames['default:0'][0]));
     count++;
   }
   console.log(`Baked ${count} face icons`);
@@ -156,6 +157,7 @@ function bakeWeaponVariants(id: number, raw: any): Record<string, number> {
     if (code === undefined) {
       code = Number(codeStr);
       fileByArt.set(key, code);
+      packFrames(frames);
       writeFileSync(join(ITEMS_DIR, `${id}.w${code}.json`), JSON.stringify({ id, frames, vslot, islot }));
     }
     wtypes[sub] = code;
@@ -268,6 +270,7 @@ async function bakeItem(id: number, meta: any): Promise<boolean> {
 
   if (!Object.keys(frames).length) return false;
 
+  packFrames(frames);
   writeFileSync(dest, JSON.stringify({ id, base, frames, vslot: vslots.join(''), islot: islots.join('') }));
   return true;
 }
@@ -282,6 +285,7 @@ async function backfillJump(id: number, meta: any): Promise<void> {
   if (!Object.keys(baked.frames).some((key) => /^(stand1|stand2|alert):/.test(key))) return;
   const raw = await fetchItemData(id, meta?.src, meta?.sub);
   const jump = raw?.frameBooks?.jump ? extractFrames({ frameBooks: { jump: raw.frameBooks.jump } }) : {};
+  packFrames(jump);
   Object.assign(baked.frames, jump);
   // Items without a jump book (e.g. some cash weapons) are marked so reruns skip them.
   if (!Object.keys(jump).length) baked.jumpChecked = true;
@@ -296,7 +300,9 @@ async function bakeMotion(id: number, meta: any): Promise<void> {
   const raw = await fetchItemData(id, meta?.src, meta?.sub);
   if (!raw?.frameBooks) throw new Error(`Could not fetch motion frames for ${id}`);
   // Written even when empty so reruns skip items (e.g. cash weapons) with no motion.
-  writeFileSync(dest, JSON.stringify({ id, v: MOTION_VERSION, frames: extractFrames(raw, MOTION_ACTIONS) }));
+  const frames = extractFrames(raw, MOTION_ACTIONS);
+  packFrames(frames);
+  writeFileSync(dest, JSON.stringify({ id, v: MOTION_VERSION, frames }));
 }
 
 const EMOTE_ACTIONS = new Set(EMOTES.map((emote) => emote.id));
@@ -310,7 +316,9 @@ async function bakeEmotes(id: number, meta: any): Promise<void> {
   if (existsSync(dest) && JSON.parse(readFileSync(dest, 'utf8')).v >= EMOTE_VERSION) return;
   const raw = await fetchItemData(id, meta?.src, meta?.sub);
   if (!raw?.frameBooks) throw new Error(`no expression data for face ${id}`);
-  writeFileSync(dest, JSON.stringify({ id, v: EMOTE_VERSION, frames: extractFrames(raw, EMOTE_ACTIONS) }));
+  const frames = extractFrames(raw, EMOTE_ACTIONS);
+  packFrames(frames);
+  writeFileSync(dest, JSON.stringify({ id, v: EMOTE_VERSION, frames }));
 }
 
 // Concurrency pool with progress

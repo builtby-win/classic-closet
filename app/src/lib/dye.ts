@@ -112,9 +112,9 @@ export function clampDye(dye: Dye): Dye {
 }
 
 /** Dyed canvases per source sprite, so redraws and pose changes never recolor twice. */
-const dyedSprites = new WeakMap<HTMLImageElement, Map<string, HTMLCanvasElement>>();
+const dyedSprites = new WeakMap<HTMLImageElement | HTMLCanvasElement, Map<string, HTMLCanvasElement>>();
 
-export function dyedSprite(image: HTMLImageElement, dye: Dye): HTMLCanvasElement {
+export function dyedSprite(image: HTMLImageElement | HTMLCanvasElement, dye: Dye): HTMLCanvasElement {
   let byDye = dyedSprites.get(image);
   if (!byDye) dyedSprites.set(image, (byDye = new Map()));
   const key = `${dye.tone}:${dye.chroma}:${dye.brightness}`;
