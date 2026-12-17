@@ -53,11 +53,12 @@ export interface Composition {
  *  accessoryEye/accessoryEar/capBelowBody come from upstream frame data
  *  (e.g. 1027004 sunglasses, 1032000 earrings, hats with lower trims):
  *  Eye decorations draw over the face (remote render confirms the glasses
- *  cover the eyes), ear decorations beside it, cap trims under the cap. */
+ *  cover the eyes), ear decorations beside it. capBelowBody is the back half
+ *  of a hat (Santa Girl Hat's red sack) and sits behind the body and head. */
 export const CLASSIC_ZMAP_ORDER = [
   'backTamingMobMid', 'backMobEquipUnderSaddle', 'backSaddle', 'backMobEquipMid',
   'backTamingMobFront', 'backMobEquipFront', 'weaponBelowBody', 'hairBelowBody',
-  'capeBelowBody', 'shieldBelowBody', 'capAccessoryBelowBody', 'gloveBelowBody',
+  'capeBelowBody', 'shieldBelowBody', 'capAccessoryBelowBody', 'capBelowBody', 'gloveBelowBody',
   'gloveWristBelowBody', 'body', 'gloveOverBody', 'mailChestBelowPants',
   'pantsBelowShoes', 'shoes', 'pants', 'mailChestOverPants', 'shoesOverPants',
   'pantsOverShoesBelowMailChest', 'shoesTop', 'mailChest', 'pantsOverMailChest',
@@ -65,8 +66,8 @@ export const CLASSIC_ZMAP_ORDER = [
   'armBelowHead', 'mailArmBelowHead', 'armBelowHeadOverMailChest', 'gloveBelowHead',
   'mailArmBelowHeadOverMailChest', 'gloveWristBelowHead', 'weaponOverArmBelowHead',
   'shield', 'weapon', 'arm', 'hand', 'glove', 'mailArm', 'gloveWrist', 'cape', 'head',
-  'hairShade', 'accessoryFaceBelowFace', 'face', 'accessoryFace', 'accessoryEar', 'accessoryEye', 'accessoryFaceOverFaceBelowCap', 'capBelowAccessory', 'capBelowBody', 'capAccessoryBelowAccFace', 'hair', 'cap',
-  'capAccessory', 'accessoryEyeOverCap', 'hairOverHead', 'capOverHair', 'weaponBelowArm',
+  'hairShade', 'accessoryFaceBelowFace', 'face', 'accessoryFace', 'accessoryEar', 'accessoryEye', 'accessoryFaceOverFaceBelowCap', 'capBelowAccessory', 'capAccessoryBelowAccFace', 'hair', 'cap',
+  'capAccessory', 'accessoryEyeOverCap', 'hairOverHead', 'accessoryOverHair', 'capOverHair', 'weaponBelowArm',
   'armOverHairBelowWeapon', 'mailArmOverHairBelowWeapon', 'armOverHair',
   'gloveBelowMailArm', 'mailArmOverHair', 'gloveWristBelowMailArm', 'weaponOverArm',
   'handBelowWeapon', 'gloveBelowWeapon', 'gloveWristBelowWeapon', 'shieldOverHair', 'weaponOverHand',
