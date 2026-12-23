@@ -434,7 +434,19 @@ export default function PlaygroundIsland() {
     const selectedId = sub === 'Face' ? faceVariantId(faceSex, faceStyleId(id), faceColorIndex(look.face)) : id;
     const currentId = sub === 'Hair' ? look.hair : sub === 'Face' ? look.face : look.items[slot];
     const cosmetic = sub === 'Hair' || sub === 'Face';
-    if (cosmetic && currentId === selectedId) return;
+    if (cosmetic && currentId === selectedId) {
+      // Already worn: acknowledge the click instead of silently dropping it,
+      // otherwise a tile matching the fresh default (the lineups' first style)
+      // reads as unclickable.
+      setEquipToast({
+        id: selectedId,
+        name: getItem(CATALOG, selectedId)?.name ?? sub,
+        action: 'Equipped',
+        replaced: '',
+        sequence: ++toastSequence.current,
+      });
+      return;
+    }
     const unequipping = !cosmetic && currentId === id;
     const pickedWeapon = slot === 'Weapon' && !unequipping ? getItem(CATALOG, id) : undefined;
     const resolved = pickedWeapon ? resolveWield(getItem(CATALOG, look.items.Weapon), look.wield, pickedWeapon) : undefined;
@@ -488,12 +500,18 @@ export default function PlaygroundIsland() {
   const tryOnCrate = useCallback((items: Array<{ id: number; isHair?: boolean; sub: string; sex?: 'm' | 'f' | 'u' }>) => {
     const available = items.filter((i) => !i.sex || i.sex === 'u' || i.sex === look.sex);
     const bySlot: Record<string, number[]> = {};
+    const hairStyles: number[] = [];
+    const faces: number[] = [];
     for (const item of available) {
-      if (item.isHair || item.sub === 'Face') continue;
+      if (item.isHair) { hairStyles.push(item.id); continue; }
+      if (item.sub === 'Face') { faces.push(item.id); continue; }
       const slot = equipSlot(item.sub);
       if (!bySlot[slot]) bySlot[slot] = [];
       bySlot[slot].push(item.id);
     }
+    const pick = <T,>(list: T[]): T | undefined => list[Math.floor(Math.random() * list.length)];
+    const pickedHair = pick(hairStyles);
+    const pickedFace = pick(faces);
     setLook((prev) => {
       let nextItems = { ...prev.items };
       for (const [slot, ids] of Object.entries(bySlot)) {
@@ -501,7 +519,12 @@ export default function PlaygroundIsland() {
         const sub = getItem(CATALOG, pickedId)?.sub;
         nextItems = applyPick(nextItems, slot, pickedId, sub);
       }
-      return { ...prev, items: nextItems };
+      return {
+        ...prev,
+        items: nextItems,
+        ...(pickedHair != null ? { hair: pickedHair * 10 + prev.hairCol, hairCol: prev.hairCol } : {}),
+        ...(pickedFace != null ? { face: faceVariantId(look.sex, faceStyleId(pickedFace), faceColorIndex(prev.face)) } : {}),
+      };
     });
   }, [look.sex]);
 
@@ -1890,6 +1913,14 @@ export default function PlaygroundIsland() {
         }}
         onWearItem={(id, sub, isHair) => {
           wearItemById(id, isHair ? 'Hair' : sub);
+        }}
+        isWorn={(item) => {
+          if (item.isHair) return Math.floor(look.hair / 10) === item.id;
+          if (item.sub === 'Face') {
+            const faceSex: Sex = item.sex === 'f' || item.id >= 21000 ? 'f' : 'm';
+            return faceStyleId(look.face) === faceStyleId(item.id) && ((look.face >= 21000) === (faceSex === 'f'));
+          }
+          return Object.values(look.items).includes(item.id);
         }}
         onGoHome={goHome}
       />

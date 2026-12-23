@@ -4,6 +4,13 @@ import { bannerPhase, groupBanners } from '../lib/banner-nav';
 
 type ItemSex = 'm' | 'f' | 'u';
 
+export interface LeftRailThumbItem {
+  id: number;
+  sub: string;
+  isHair?: boolean;
+  sex?: ItemSex;
+}
+
 export interface LeftRailBannerCard {
   id: string;
   label: string;
@@ -59,6 +66,8 @@ export function DesktopLeftRail(props: {
   onSelectBanner: (bannerId: string | null) => void;
   onTrySet: (bannerId: string, items: Array<{ id: number; isHair?: boolean; sub: string; sex?: ItemSex }>) => void;
   onWearItem: (id: number, sub: string, isHair?: boolean) => void;
+  /** Whether a thumb's style/item is the one currently worn, so it can show an on state. */
+  isWorn: (item: LeftRailThumbItem) => boolean;
   onGoHome: () => void;
 }) {
   const [dropTab, setDropTab] = useState<'live' | 'upcoming' | 'past'>('live');
@@ -108,27 +117,31 @@ export function DesktopLeftRail(props: {
         {card.note && <p className="lr-meta">{card.note}</p>}
         {thumbs.length > 0 && (
           <div className="lr-thumbs">
-            {thumbs.map((it) => (
-              <button
-                key={`${it.isHair ? 'h' : 'i'}-${it.id}`}
-                type="button"
-                className="lr-thumb"
-                title={`Try ${it.name}`}
-                aria-label={`Try ${it.name}`}
-                onClick={() => props.onWearItem(it.isHair ? it.id * 10 + props.hairCol : it.id, it.sub, it.isHair)}
-              >
-                <img
-                  src={thumbUrl(it)}
-                  alt=""
-                  loading="lazy"
-                  draggable={false}
-                  onError={(e) => {
-                    const next = iconFallbackURL(e.currentTarget.src);
-                    if (next) e.currentTarget.src = next;
-                  }}
-                />
-              </button>
-            ))}
+            {thumbs.map((it) => {
+              const worn = props.isWorn(it);
+              return (
+                <button
+                  key={`${it.isHair ? 'h' : 'i'}-${it.id}`}
+                  type="button"
+                  className={'lr-thumb' + (worn ? ' on' : '')}
+                  aria-pressed={worn}
+                  title={worn ? `Wearing ${it.name}` : `Try ${it.name}`}
+                  aria-label={`Try ${it.name}`}
+                  onClick={() => props.onWearItem(it.isHair ? it.id * 10 + props.hairCol : it.id, it.sub, it.isHair)}
+                >
+                  <img
+                    src={thumbUrl(it)}
+                    alt=""
+                    loading="lazy"
+                    draggable={false}
+                    onError={(e) => {
+                      const next = iconFallbackURL(e.currentTarget.src);
+                      if (next) e.currentTarget.src = next;
+                    }}
+                  />
+                </button>
+              );
+            })}
             {card.items.length > 4 && <span className="lr-more">+{card.items.length - 4}</span>}
           </div>
         )}
@@ -199,27 +212,31 @@ export function DesktopLeftRail(props: {
                   </p>
                   {props.unreleased.thumbs.length > 0 && (
                     <div className="lr-thumbs">
-                      {props.unreleased.thumbs.map((it) => (
-                        <button
-                          key={`u-${it.id}`}
-                          type="button"
-                          className="lr-thumb unreleased"
-                          title={`Preview unreleased: ${it.name}`}
-                          aria-label={`Preview unreleased ${it.name}`}
-                          onClick={() => props.onWearItem(it.isHair ? it.id * 10 + props.hairCol : it.id, it.sub, it.isHair)}
-                        >
-                          <img
-                            src={thumbUrl(it)}
-                            alt=""
-                            loading="lazy"
-                            draggable={false}
-                            onError={(e) => {
-                              const next = iconFallbackURL(e.currentTarget.src);
-                              if (next) e.currentTarget.src = next;
-                            }}
-                          />
-                        </button>
-                      ))}
+                      {props.unreleased.thumbs.map((it) => {
+                        const worn = props.isWorn(it);
+                        return (
+                          <button
+                            key={`u-${it.id}`}
+                            type="button"
+                            className={'lr-thumb unreleased' + (worn ? ' on' : '')}
+                            aria-pressed={worn}
+                            title={worn ? `Wearing unreleased ${it.name}` : `Preview unreleased: ${it.name}`}
+                            aria-label={`Preview unreleased ${it.name}`}
+                            onClick={() => props.onWearItem(it.isHair ? it.id * 10 + props.hairCol : it.id, it.sub, it.isHair)}
+                          >
+                            <img
+                              src={thumbUrl(it)}
+                              alt=""
+                              loading="lazy"
+                              draggable={false}
+                              onError={(e) => {
+                                const next = iconFallbackURL(e.currentTarget.src);
+                                if (next) e.currentTarget.src = next;
+                              }}
+                            />
+                          </button>
+                        );
+                      })}
                       {props.unreleased.total > props.unreleased.thumbs.length && (
                         <span className="lr-more">+{props.unreleased.total - props.unreleased.thumbs.length}</span>
                       )}
