@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import type { PlayController, PlayInput } from '../lib/play-controller';
 import { SWIPE_LEVELS, swipeDot } from '../lib/afterimage';
@@ -14,6 +14,9 @@ const KEYS: Record<string, PlayInput> = {
   z: 'attack', x: 'attack', Control: 'attack',
   c: 'skill',
 };
+
+/** Skill ids start with their job's digit. */
+const JOB_NAMES: Record<string, string> = { 1: 'Warrior', 2: 'Magician', 3: 'Bowman', 4: 'Thief' };
 
 const ARROW_ROTATE = { left: 270, down: 180, right: 90 } as const;
 
@@ -150,10 +153,13 @@ export default function GamePad({ controller, onExit, wield }: { controller: Pla
                 </button>
               )}
             >
-              {skills.map((option) => (
-                <button key={option.id} type="button" role="menuitemradio" aria-checked={option.id === skill.id} onClick={() => { setPickedId(option.id); window.localStorage.setItem('mf-skill', option.id); setMenuOpen(false); }}>
+              {skills.map((option, i) => (
+                <Fragment key={option.id}>
+                {option.id[0] !== skills[i - 1]?.id[0] && <p role="presentation">{JOB_NAMES[option.id[0]!]}</p>}
+                <button type="button" role="menuitemradio" aria-checked={option.id === skill.id} onClick={() => { setPickedId(option.id); window.localStorage.setItem('mf-skill', option.id); setMenuOpen(false); }}>
                   <img src={option.icon} alt="" draggable={false} />{option.name}
                 </button>
+                </Fragment>
               ))}
             </Popover>
           )}

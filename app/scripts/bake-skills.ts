@@ -7,18 +7,11 @@
 import { writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SKILL_IDS, skillSequences } from '../src/lib/skills';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = join(ROOT, 'public', 'sprites', 'skills');
 const REFERENCE_ROOT = 'https://javipen.github.io/maplestory-cosmetic-playground/';
-
-/** Skill ids as they appear in the reference data/skills/ folder. */
-const SKILL_IDS = [
-  '1001001', '1001002', // Power Strike, Slash Blast (warrior)
-  '2001002', '2001003', // Energy Bolt, Magic Claw (mage)
-  '3101005', '3201004', '3111003', // Arrow Bomb, Iron Arrow, Strafe (bow / crossbow)
-  '4001002', '4201003', '4001003', // Double Stab, Savage Blow, Lucky Seven (thief)
-];
 
 /** The reference names some records oddly or leaves them blank; the pad label is set here. */
 const NAME_OVERRIDES: Record<string, string> = { '3101005': 'Arrow Bomb', '3201004': 'Iron Arrow' };
@@ -27,7 +20,7 @@ const NAME_OVERRIDES: Record<string, string> = { '3101005': 'Arrow Bomb', '32010
  * Arrow Bomb's hit record (3101005) is unnamed and ships no in-flight arrow; that lives in the
  * record named after the skill: skill id -> { sequence name -> record id to take it from }.
  */
-const SEQUENCE_DONORS: Record<string, Record<string, string>> = { '3101005': { ball: '3101004' } };
+const SEQUENCE_DONORS: Record<string, Record<string, string>> = { '3101005': { ball: '3101004' }, '3001002': { ball: '3001001' } };
 
 /** Thrown item projectiles: skill id -> item id whose icon flies at the target (Lucky Seven's Subi stars). */
 const PROJECTILE_ITEMS: Record<string, number> = { '4001003': 2070000 };
@@ -111,7 +104,9 @@ async function main(): Promise<void> {
       if (!frames) throw new Error(`Donor ${donorId} has no ${name} sequence`);
       sources.push([name, frames]);
     }
+    const used = new Set(skillSequences(id));
     for (const [name, frames] of sources) {
+      if (!used.has(name)) continue;
       const baked: BakedSkillFrame[] = [];
       for (const frame of frames) {
         if (!frame.url) continue;

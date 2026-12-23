@@ -188,9 +188,6 @@ export class PlayController {
   ) {
     this.fx = element.querySelector<HTMLCanvasElement>('.preview-fx')?.getContext('2d') ?? null;
     this.fx && (this.fx.imageSmoothingEnabled = false);
-    void loadSkills().then((skills) => Object.values(skills).forEach((skill) =>
-      [...Object.values(skill.sequences).flat().map((frame) => frame.image), ...(skill.projectile ? [skill.projectile] : [])]
-        .forEach((src) => void fxImage(src).catch(() => undefined))));
   }
 
   /** Weapon swipe level (0 blue ... 10 max); null follows the worn weapon's required level. */
@@ -200,6 +197,13 @@ export class PlayController {
 
   selectSkill(id: string): void {
     this.skillId = id;
+    // Warm only the picked skill's art, so the first cast draws every frame.
+    void loadSkills().then((skills) => {
+      const skill = skills[id];
+      if (!skill) return;
+      for (const frames of Object.values(skill.sequences)) for (const frame of frames) void fxImage(frame.image).catch(() => undefined);
+      if (skill.projectile) void fxImage(skill.projectile).catch(() => undefined);
+    });
   }
 
   start(): void {
