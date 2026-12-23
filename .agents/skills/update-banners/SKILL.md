@@ -165,9 +165,10 @@ pnpm review-styles <saleId> <bannerId>
 - `pnpm review-styles <saleId> <bannerId>` (e.g. `pnpm review-styles 49640 style-dec23`) shows every Nexon hair/face image beside the app render and baked face PNG; it picks a free port.
 - **Basic visual check (do it; a script exit code is not a visual audit):**
   1. Actually open/view every tile on both pages. `NOT IN CATALOG`, `no Nexon image`, or `no baked PNG` = fix before approving.
-  2. Compare hair and face art 1:1 with Nexon (shape, eyes, brows, mouth, color). A matching name is not proof.
-  3. Check faces specifically: bake output (`public/sprites/faces/<id>.png`) and dimensions must match the catalog alias icon and the Nexon image (`curl -s https://maplestory.io/api/GMS/270/item/<aliasId>/icon`).
-  4. Run `pnpm check-sprites`, inspect `review/sprites.html`, and approve only visually verified ids (`pnpm check-sprites --approve <id...>`).
+  2. Zero missing labels is not zero broken images: confirm every image decoded (`[...document.images].every(img => img.complete && img.naturalWidth > 0)`) on the live URL, and look for broken-image glyphs. A `file://` export loses root-relative sprite paths unless those images are inlined (as baked face PNGs are in `review-styles`).
+  3. Compare hair and face art 1:1 with Nexon (shape, eyes, brows, mouth, color). A matching name is not proof.
+  4. Check faces specifically: bake output (`public/sprites/faces/<id>.png`) and dimensions must match the catalog alias icon and the Nexon image (`curl -s https://maplestory.io/api/GMS/270/item/<aliasId>/icon`).
+  5. Run `pnpm check-sprites`, inspect `review/sprites.html`, and approve only visually verified ids (`pnpm check-sprites --approve <id...>`).
 
 Hand off the visual review for sign-off before committing pins/bakes. Rate tables for crates sharing one CMS post (e.g. 46331) are frozen per banner in `app/data/rate-snapshots.json`; never delete a snapshot to "refresh" it.
 
@@ -204,4 +205,4 @@ Always verify before deploying:
 3. Check that active banners appear up front in the UI with correct prices, durations, and working `news`/`rates` links.
 4. Check that past banner styles show the `[Not Attainable]` badge and their last attainable date.
 5. Check that sharing URLs generates query params (`?look=...`) for iMessage dynamic previews.
-6. Run the basic visual audit before handoff: open `pnpm review-crate` and `pnpm review-styles`, view every tile, confirm zero missing art labels, inspect changed fingerprints in `review/sprites.html`, and ensure face icons match both the alias source and the Nexon post image.
+6. Run the basic visual audit before handoff: open `pnpm review-crate` and `pnpm review-styles`, view every tile, confirm zero missing art labels **and zero broken images** (`img.complete && img.naturalWidth > 0` for all images on the live page), inspect changed fingerprints in `review/sprites.html`, and ensure face icons match both the alias source and the Nexon post image.
