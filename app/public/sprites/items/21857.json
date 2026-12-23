@@ -1,1 +1,1 @@
-{"id":21857,"frames":{"default:0":[{"image":"/sprites/img/d14daf71e216.webp","origin":{"x":12,"y":8},"mapOffset":{"brow":{"x":0,"y":-13}},"position":"face","sx":0,"sy":0,"w":26,"h":15}]},"vslot":"Fc","islot":"Fc"}
+{"id":21857,"base":"https://maplestory.io/api/GMS/270","frames":{"default:0":[{"image":"/sprites/img/55241944232c.webp","origin":{"x":13,"y":-6},"mapOffset":{"brow":{"x":0,"y":0}},"position":"face","sx":0,"sy":0,"w":29,"h":14}]},"vslot":"Fc","islot":"Fc"}
