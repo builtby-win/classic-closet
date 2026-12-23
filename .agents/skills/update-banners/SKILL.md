@@ -153,11 +153,28 @@ Candidates are token-overlap suggestions only — never auto-applied. Resolution
 
 **5. Bake.** `pnpm bake-sprites` retries fetches and throws on real failure (rings warn-only). Confirm zero `unbaked` non-ring IDs before deploy.
 
-**6. Visual review (before approving).** `pnpm review-crate <saleId> <group>` (e.g. `47031 mystery-crate-2`) serves a local page pairing each Nexon set image from the sale post with the catalog icons every listed name resolved to. Red tile = name with no catalog id; repeated name = multiple ids (gender split or same-name variant — compare against the post image). Hand it to the user for sign-off before committing pins/bakes. Rate tables for crates sharing one CMS post (e.g. 46331) are frozen per banner in `app/data/rate-snapshots.json`; never delete a snapshot to "refresh" it.
+**6. Visual review (required before approving).** Run both review pages (in parallel when doing a sale with both a crate and styles):
 
-Style-coupon banners: `pnpm tsx scripts/review-styles.ts <saleId> <bannerId>` (e.g. `47069 style-nov11`) shows each Nexon hair/face image beside the app's render of that id; it picks a free port, so it never collides with a running dev server.
+```bash
+cd app
+pnpm review-crate <saleId> <group> [port] [stop-heading]
+pnpm review-styles <saleId> <bannerId>
+```
 
-Baked files in `public/sprites/items/*.json` carry a `base` stamp (the dataset they were fetched from). The bake is incremental but re-fetches any file whose stamp differs from the catalog's current `src`, logging `rebake <id>: …`. So after adding or changing a `"src": "MCW1"` pin, just run `pnpm catalog && pnpm bake-sprites` — never hand-delete sprites. Unstamped legacy files are trusted unless the item is `MCW1`. Expect `rebake` lines only when a `src` changed; unexpected ones mean a wrong pin or wrong catalog `src`.
+- `pnpm review-crate <saleId> <group>` (e.g. `47031 mystery-crate-2`) pairs each Nexon set image from the sale post with the catalog icons every listed name resolved to. Red tile = name with no catalog id; repeated name = multiple ids (gender split or same-name variant — compare against the post image). Pass the next section heading as `[stop-heading]` when another section follows the crate: e.g. `pnpm review-crate 49640 mystery-crate-5 8765 'Mystery Style Coupons'`.
+- `pnpm review-styles <saleId> <bannerId>` (e.g. `pnpm review-styles 49640 style-dec23`) shows every Nexon hair/face image beside the app render and baked face PNG; it picks a free port.
+- **Basic visual check (do it; a script exit code is not a visual audit):**
+  1. Actually open/view every tile on both pages. `NOT IN CATALOG`, `no Nexon image`, or `no baked PNG` = fix before approving.
+  2. Zero missing labels is not zero broken images: confirm every image decoded (`[...document.images].every(img => img.complete && img.naturalWidth > 0)`) on the live URL, and look for broken-image glyphs. A `file://` export loses root-relative sprite paths unless those images are inlined (as baked face PNGs are in `review-styles`).
+  3. Compare hair and face art 1:1 with Nexon (shape, eyes, brows, mouth, color). A matching name is not proof.
+  4. Check faces specifically: bake output (`public/sprites/faces/<id>.png`) and dimensions must match the catalog alias icon and the Nexon image (`curl -s https://maplestory.io/api/GMS/270/item/<aliasId>/icon`).
+  5. Run `pnpm check-sprites`, inspect `review/sprites.html`, and approve only visually verified ids (`pnpm check-sprites --approve <id...>`).
+
+Hand off the visual review for sign-off before committing pins/bakes. Rate tables for crates sharing one CMS post (e.g. 46331) are frozen per banner in `app/data/rate-snapshots.json`; never delete a snapshot to "refresh" it.
+
+**Stale aliased art gotcha:** the incremental bake trusts an existing unstamped `public/sprites/items/<id>.json`, even when the catalog now points that id at a new `art` alias. When an existing id gains/changes an alias, force-rebake all its item/variant/emote records and face icon, then compare the new PNG dimensions/pixels against the alias and Nexon (e.g. Kitty Cat 21057 -> GMS 21029: 29×14, no pink mouth; old unstamped file was 26×15). Approve only the new fingerprint; never reuse an old approval hash.
+
+Baked files in `public/sprites/items/*.json` carry a `base` stamp (the dataset they were fetched from). The bake is incremental but re-fetches any file whose stamp differs from the catalog's current `src`, logging `rebake <id>: …`. So after adding or changing a `"src": "MCW1"` pin, just run `pnpm catalog && pnpm bake-sprites` — never hand-delete sprites except to clear an unstamped file that must be rebaked from a new alias. Expect `rebake` lines only when a `src` or alias changed; unexpected ones mean a wrong pin or wrong catalog `src`.
 
 **MCW1 cosmetics gotcha:** ids for faces/hairs newer than CBT2 (21030–21033, 20028/20029, hair 3086–3088/3183–3185) are *different retail items* in GMS 270 (21033 = Insolent Face). Datamined/unreleased entries bake from GMS first, so if a face later ships in Classic, pin `"src": "MCW1"` in `rotations.json` **and** rebake, then compare `public/sprites/items/<id>.json` dimensions to `https://maplestory.io/api/MCW/1/item/<id>` (eyeball the render too). Keep `MCW1_FACE_IDS`/`MCW1_HAIR_STYLES` in `src/lib/og.ts` in sync (tests/og.test.ts enforces it).
 
@@ -188,3 +205,4 @@ Always verify before deploying:
 3. Check that active banners appear up front in the UI with correct prices, durations, and working `news`/`rates` links.
 4. Check that past banner styles show the `[Not Attainable]` badge and their last attainable date.
 5. Check that sharing URLs generates query params (`?look=...`) for iMessage dynamic previews.
+6. Run the basic visual audit before handoff: open `pnpm review-crate` and `pnpm review-styles`, view every tile, confirm zero missing art labels **and zero broken images** (`img.complete && img.naturalWidth > 0` for all images on the live page), inspect changed fingerprints in `review/sprites.html`, and ensure face icons match both the alias source and the Nexon post image.

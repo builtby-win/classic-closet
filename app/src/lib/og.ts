@@ -64,6 +64,13 @@ export const GMS_EQUIP_IDS: ReadonlySet<number> = new Set([
   1112179, 1112238, 1112267, 1112291, 1702036, 1702085, 1702092, 1702121,
   1702132, 1702149, 1702209, 1702210, 1702264, 1702291, 1702296, 1702302,
   1702328, 1702405, 1702445, 1702468, 1702477, 1702478, 1802573,
+  // Dec 23 Mystery Fashion Crate (retail-resolved GMS items)
+  1001070, 1001071, 1002358, 1002559, 1002878, 1002969, 1003070, 1003220,
+  1003387, 1003968, 1004029, 1012029, 1012075, 1022055, 1042072, 1042093,
+  1042120, 1042129, 1042160, 1042184, 1042186, 1050137, 1050154, 1051137,
+  1051190, 1051264, 1051265, 1052176, 1052178, 1052667, 1062051, 1062059,
+  1062085, 1062121, 1072257, 1072335, 1072371, 1072483, 1072867, 1082231,
+  1082552, 1102077, 1102222, 1102694, 1702180, 1702211,
 ]);
 
 /** Cosmetics that exist only in MCW/1 (catalog src MCW1): GMS 270 holds different
@@ -106,6 +113,29 @@ export const COSMETIC_ART: Readonly<Record<number, { id: number; region: string;
   21047: { id: 21063, region: 'GMS', version: '270' }, // Cutie Pie Face
   21061: { id: 24003, region: 'GMS', version: '270' }, // Spica Face
   21056: { id: 21030, region: 'GMS', version: '270' }, // Poker Face
+  3094: { id: 36420, region: 'GMS', version: '270' }, // Maestro Hair
+  3092: { id: 30830, region: 'GMS', version: '270' }, // Alex Hair
+  3099: { id: 33480, region: 'GMS', version: '270' }, // Hooligan Hair
+  3302: { id: 33710, region: 'GMS', version: '270' }, // Modern Samurai Hair
+  3308: { id: 33270, region: 'GMS', version: '270' }, // Spiky Bangs Hair
+  3400: { id: 37530, region: 'GMS', version: '270' }, // Iris Hair
+  3199: { id: 34710, region: 'GMS', version: '270' }, // Antennae-For-Girls
+  3401: { id: 34270, region: 'GMS', version: '270' }, // Hime Hair
+  3192: { id: 34360, region: 'GMS', version: '270' }, // Long Pigtails Hair
+  3403: { id: 34250, region: 'GMS', version: '270' }, // Long with Bangs
+  3190: { id: 37320, region: 'GMS', version: '270' }, // Lilac Hair
+  20041: { id: 20068, region: 'GMS', version: '270' }, // Teary-Eyed Face
+  20044: { id: 20054, region: 'GMS', version: '270' }, // Starling Face
+  20047: { id: 20080, region: 'GMS', version: '270' }, // Starlight Eyes Face
+  20055: { id: 20031, region: 'GMS', version: '270' }, // Fearful Glance
+  20050: { id: 20098, region: 'GMS', version: '270' }, // Hoi Poi Face
+  20061: { id: 20090, region: 'GMS', version: '270' }, // Glancing Face
+  21041: { id: 21064, region: 'GMS', version: '270' }, // Teary-Eyed Face
+  21045: { id: 21052, region: 'GMS', version: '270' }, // Starling Face
+  21049: { id: 21062, region: 'GMS', version: '270' }, // Sulky Face
+  21055: { id: 21089, region: 'GMS', version: '270' }, // Blushed Face
+  21057: { id: 21029, region: 'GMS', version: '270' }, // Kitty Cat
+  21058: { id: 21084, region: 'GMS', version: '270' }, // Saucy Face
 };
 
 /** Region routing for a single numeric asset id. Handles every hair color

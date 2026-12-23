@@ -175,11 +175,13 @@ const mystery2Rates = await frozenRates(snapshotsPath, 'mystery-crate-nov4', () 
 const mystery3Rates = await frozenRates(snapshotsPath, 'mystery-crate-nov18', () => rateTable(46331, 'upcoming'));
 // Dec 2 table: the "Coming Soon" table of 46331 before the switch.
 const mystery4Rates = await frozenRates(snapshotsPath, 'mystery-crate-dec2', () => rateTable(46331, 'upcoming'));
+// Dec 23 table: the "Coming Soon" table of 46331 before the switch.
+const mystery5Rates = await frozenRates(snapshotsPath, 'mystery-crate-dec23', () => rateTable(46331, 'upcoming'));
 const halloweenRates = await rateTable(46524);
 const blackFridayRates = await rateTable(48411);
 const holidayRates = await rateTable(49178);
 const auroraRates = await rateTable(45659);
-console.log(`rates fetched: founder=${founderRates.size} mystery=${mysteryRates.size} mystery2=${mystery2Rates.size} mystery3=${mystery3Rates.size} mystery4=${mystery4Rates.size} halloween=${halloweenRates.size} aurora=${auroraRates.size}`);
+console.log(`rates fetched: founder=${founderRates.size} mystery=${mysteryRates.size} mystery2=${mystery2Rates.size} mystery3=${mystery3Rates.size} mystery4=${mystery4Rates.size} mystery5=${mystery5Rates.size} halloween=${halloweenRates.size} aurora=${auroraRates.size}`);
 
 const [osmsItemsFile, osmsBeauty, count] = await Promise.all([
   fetch(`${OSMS_DATA}/items.json`).then((r) => {
@@ -301,7 +303,7 @@ try {
  * Empty = not in any dataset; caller logs miss with fuzzy suggestions.
  */
 const overlay: {
-  pins?: Array<{ name: string; id: number; note?: string; src?: PinSource }>;
+  pins?: Array<{ name: string; id: number; displayName?: string; note?: string; src?: PinSource }>;
   hide?: Array<{ id: number; note?: string; wrongIconMd5?: string }>;
   artAliases?: Array<{ id: number; artId: number; src: 'GMS' | 'MCW' | 'MCW1' | 'MCW12'; note?: string }>;
 } = JSON.parse(
@@ -369,7 +371,7 @@ function resolveCrateItem(rawName: string): Array<{ item: RawItem | GmsItem; src
     if (hiddenIds.has(pin.id)) { console.warn(`crate item hidden: ${name} -> ${pin.id} (${hiddenIds.get(pin.id)})`); hiddenNameHits.add(name); return []; }
     const rec = pinRecord(pin.id, pin.src);
     if (!rec) throw new Error(`nexon-overlay pin points nowhere: ${name} -> ${pin.id}`);
-    return [rec];
+    return [pin.displayName ? { ...rec, item: { ...rec.item, name: pin.displayName } } : rec];
   }
   const mcw = byName.get(name.toLowerCase());
   if (mcw && mcw.typeInfo.overallCategory === 'Equip') {
@@ -481,6 +483,7 @@ const fastCatalog: FastCatalog = {
       'mystery-crate-2': { m: [], f: [], u: [] },
       'mystery-crate-3': { m: [], f: [], u: [] },
       'mystery-crate-4': { m: [], f: [], u: [] },
+      'mystery-crate-5': { m: [], f: [], u: [] },
       'halloween-crate': { m: [], f: [], u: [] },
       'aurora-crate': { m: [], f: [], u: [] },
       'black-friday-crate': { m: [], f: [], u: [] },
@@ -814,6 +817,35 @@ for (const banner of rotations.current) {
     }
   }
 
+  // Equips (Dec 23 Mystery Fashion Crate, "Coming Soon" table of post 46331 captured before the switch)
+  if (banner.id === 'mystery-crate-dec23') {
+    for (const [name, rate] of mystery5Rates) {
+      const resolved = resolveCrateItem(name);
+      if (!resolved.length) logCrateMiss(name);
+      for (const { item: hit, src } of resolved) {
+        if (hit.typeInfo.overallCategory !== 'Equip') continue;
+        const sex = sexOf(hit);
+        fastCatalog.items[hit.id] = {
+          name: hit.name,
+          sub: hit.typeInfo.subCategory,
+          sex,
+          bannerId: banner.id,
+          attainable: true,
+          group: 'mystery-crate-5',
+          rate,
+          src,
+        };
+        fastCatalog.indexes.groups['mystery-crate-5'][sex].push(hit.id);
+        fastCatalog.indexes.search.push({
+          id: hit.id,
+          name: hit.name,
+          sub: hit.typeInfo.subCategory,
+          sex,
+        });
+      }
+    }
+  }
+
   // Equips (Nov 25 Black Friday Mystery Fashion Crate, rates post 48411)
   if (banner.id === 'black-friday-crate-nov25') {
     for (const [name, rate] of blackFridayRates) {
@@ -1025,15 +1057,20 @@ for (const banner of rotations.past || []) {
     }
     if (h.unverified) continue;
     if (style != null && !activeHairStyleIds.has(style)) {
-      const src = resolveCosmeticSrc(h, style * 10, 'Hair', cosmeticSource(style * 10, 'Hair'));
-      if (src === null) throw new Error(`No sprite source for past hair: ${h.name}`);
+      let src = h.src;
+      if (!h.art) {
+        const source = resolveCosmeticSrc(h, style * 10, 'Hair', cosmeticSource(style * 10, 'Hair'));
+        if (source === null) throw new Error(`No sprite source for past hair: ${h.name}`);
+        src = source;
+      }
       fastCatalog.styles[style] = {
         name: h.name,
         sex: h.sex,
         bannerId: banner.id,
         attainable: false,
         rate: h.rate,
-        src,
+        src: h.art ? undefined : src,
+        art: h.art ? { id: h.art.id * 10, ...ART_REGION[h.art.src] } : undefined,
         history: h.history,
       };
       fastCatalog.indexes.hairs[h.sex].past.push(style);
@@ -1051,8 +1088,12 @@ for (const banner of rotations.past || []) {
     const faceId = f.id ?? findItem(f.name, 'Face')?.item.id;
     if (f.unverified) continue;
     if (faceId != null && !activeFaceIds.has(faceId)) {
-      const src = resolveCosmeticSrc(f, faceId, 'Face', cosmeticSource(faceId, 'Face'));
-      if (src === null) throw new Error(`No sprite source for past face: ${f.name}`);
+      let src = f.src;
+      if (!f.art) {
+        const source = resolveCosmeticSrc(f, faceId, 'Face', cosmeticSource(faceId, 'Face'));
+        if (source === null) throw new Error(`No sprite source for past face: ${f.name}`);
+        src = source;
+      }
       fastCatalog.items[faceId] = {
         name: f.name,
         sub: 'Face',
@@ -1061,7 +1102,8 @@ for (const banner of rotations.past || []) {
         attainable: false,
         group: 'past-rotation',
         rate: f.rate,
-        src,
+        src: f.art ? undefined : src,
+        art: f.art ? { id: f.art.id, ...ART_REGION[f.art.src] } : undefined,
         history: f.history,
       };
       fastCatalog.indexes.faces[f.sex].past.push(faceId);
