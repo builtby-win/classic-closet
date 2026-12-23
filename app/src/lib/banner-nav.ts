@@ -18,6 +18,7 @@ export const CRATE_CHIPS = [
   { bannerId: 'mystery-crate-nov4', group: 'mystery-crate-2', icon: '🧸', label: 'Mystery · Nov 4' },
   { bannerId: 'mystery-crate-nov18', group: 'mystery-crate-3', icon: '🎁', label: 'Mystery · Nov 18' },
   { bannerId: 'mystery-crate-dec2', group: 'mystery-crate-4', icon: '🎄', label: 'Mystery · Dec 2' },
+  { bannerId: 'mystery-crate-dec23', group: 'mystery-crate-5', icon: '❄️', label: 'Mystery · Dec 23' },
   { bannerId: 'black-friday-crate-nov25', group: 'black-friday-crate', icon: '🖤', label: 'Black Friday' },
   { bannerId: 'holiday-crate-dec16', group: 'holiday-crate', icon: '🎅', label: 'Holiday' },
   { bannerId: 'founder-crate-oct26', group: 'founder-crate', icon: '🎖️', label: "Founder's" },

@@ -36,7 +36,9 @@
     { "name": "Snowman Costume", "id": 1052046, "src": "GMS", "note": "Holiday crate. Same-name GMS cash items render identical icons; lowest id kept so the rate is not double-counted. Reviewed 2026-12-15." },
     { "name": "Santa Boy Boots", "id": 1070005, "src": "GMS", "note": "Holiday crate. Same-name GMS cash items render identical icons; lowest id kept so the rate is not double-counted. Reviewed 2026-12-15." },
     { "name": "Santa Girl Boots", "id": 1071016, "src": "GMS", "note": "Holiday crate. Same-name GMS cash items render identical icons; lowest id kept so the rate is not double-counted. Reviewed 2026-12-15." },
-    { "name": "Snowman Gloves", "id": 1082155, "src": "GMS", "note": "Holiday crate. Same-name GMS cash items render identical icons; lowest id kept so the rate is not double-counted. Reviewed 2026-12-15." }
+    { "name": "Snowman Gloves", "id": 1082155, "src": "GMS", "note": "Holiday crate. Same-name GMS cash items render identical icons; lowest id kept so the rate is not double-counted. Reviewed 2026-12-15." },
+    { "name": "Seraphim Suit", "id": 1050154, "src": "GMS", "note": "Dec 23 crate. Male Seraphim Suit; icon pixel-identical to Classic 1057121 (MCW/1.2) and matches the Nexon male set render. Pinned so the female Seraphim Dress is not also resolved under this name. Reviewed 2026-12-22." },
+    { "name": "Seraphim Dress", "id": 1051190, "src": "GMS", "displayName": "Seraphim Dress", "note": "Dec 23 crate. Female outfit; GMS 270 names 1051190 'Seraphim Suit', but its icon is pixel-identical to Classic 1057212 (OSMS 'Seraphim Dress', MCW/1.2) and matches the Nexon female set render. Reviewed 2026-12-22." }
   ],
   "artAliases": [
     {

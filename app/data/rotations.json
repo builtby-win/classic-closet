@@ -104,6 +104,304 @@
   ],
   "current": [
     {
+      "id": "founder-crate-oct26",
+      "type": "crate",
+      "label": "Founder's Mystery Fashion Crate",
+      "start": "2026-10-06",
+      "end": "2026-10-28",
+      "endAt": "2026-10-28T08:00:00Z",
+      "note": "Mystery Fashion Crate · 3,500 NX",
+      "post": "https://www.nexon.com/maplestory/news/sale/45819/founder-s-access-cash-shop",
+      "rates": "https://g.nexonstatic.com/maplestory/cms/v1/general-posts/45538"
+    },
+    {
+      "id": "mystery-crate-nov26",
+      "type": "crate",
+      "label": "Mystery Fashion Crate",
+      "start": "2026-10-21",
+      "end": "2026-11-04",
+      "endAt": "2026-11-04T08:00:00Z",
+      "note": "3,500 NX · 11× 35,000 NX · 7-day duration",
+      "post": "https://www.nexon.com/maplestory/news/sale/46362/grand-launch-cash-shop-update",
+      "rates": "https://g.nexonstatic.com/maplestory/cms/v1/general-posts/46331"
+    },
+    {
+      "id": "mystery-crate-nov4",
+      "type": "crate",
+      "label": "Mystery Fashion Crate",
+      "start": "2026-11-04",
+      "end": "2026-11-18",
+      "startAt": "2026-11-04T08:00:00Z",
+      "endAt": "2026-11-18T08:00:00Z",
+      "note": "3,500 NX · 11× 35,000 NX · 7-day duration",
+      "post": "https://www.nexon.com/maplestory/news/sale/47031/classic-world-cash-shop-update-nov-4",
+      "rates": "https://g.nexonstatic.com/maplestory/cms/v1/general-posts/46331"
+    },
+    {
+      "id": "mystery-crate-nov18",
+      "type": "crate",
+      "label": "Mystery Fashion Crate",
+      "start": "2026-11-18",
+      "end": "2026-12-02",
+      "endAt": "2026-12-02T07:59:00Z",
+      "note": "3,500 NX · 11× 35,000 NX · 7-day duration · starts at end of maintenance · ends Dec 2, 07:59 UTC",
+      "post": "https://www.nexon.com/maplestory/news/sale/47857/classic-world-cash-shop-update-nov-18",
+      "rates": "https://g.nexonstatic.com/maplestory/cms/v1/general-posts/46331"
+    },
+    {
+      "id": "mystery-crate-dec2",
+      "type": "crate",
+      "label": "Mystery Fashion Crate",
+      "start": "2026-12-02",
+      "startAt": "2026-12-02T08:00:00Z",
+      "end": "2026-12-23",
+      "endAt": "2026-12-23T07:59:00Z",
+      "note": "3,500 NX · 11× 35,000 NX · 7-day duration · Dec 2 08:00 – Dec 23 07:59 UTC (extended Dec 16)",
+      "post": "https://www.nexon.com/maplestory/news/sale/49468/classic-world-cash-shop-update-dec-16",
+      "rates": "https://g.nexonstatic.com/maplestory/cms/v1/general-posts/46331"
+    },
+    {
+      "id": "mystery-crate-dec23",
+      "type": "crate",
+      "label": "Mystery Fashion Crate",
+      "start": "2026-12-23",
+      "startAt": "2026-12-23T08:00:00Z",
+      "end": "2027-01-06",
+      "endAt": "2027-01-06T07:59:00Z",
+      "note": "3,500 NX · 11× 35,000 NX · 7-day duration · Dec 23 08:00 – Jan 6 07:59 UTC",
+      "post": "https://www.nexon.com/maplestory/news/sale/49640/classic-world-cash-shop-update-dec-23",
+      "rates": "https://g.nexonstatic.com/maplestory/cms/v1/general-posts/46331"
+    },
+    {
+      "id": "holiday-crate-dec16",
+      "type": "crate",
+      "label": "Holiday Mystery Fashion Crate",
+      "start": "2026-12-16",
+      "startAt": "2026-12-16T08:00:00Z",
+      "end": "2026-12-30",
+      "endAt": "2026-12-30T07:59:00Z",
+      "note": "4,900 NX · 11× 49,000 NX · 7-day duration · Dec 16 08:00 – Dec 30 07:59 UTC",
+      "post": "https://www.nexon.com/maplestory/news/sale/49468/classic-world-cash-shop-update-dec-16",
+      "rates": "https://g.nexonstatic.com/maplestory/cms/v1/general-posts/49178"
+    },
+    {
+      "id": "black-friday-crate-nov25",
+      "type": "crate",
+      "label": "Black Friday Mystery Fashion Crate",
+      "start": "2026-11-25",
+      "end": "2026-12-02",
+      "startAt": "2026-11-25T08:00:00Z",
+      "endAt": "2026-12-02T07:59:00Z",
+      "note": "4,900 NX · 11× 49,000 NX · 7-day duration · Nov 25 08:00 – Dec 2 07:59 UTC",
+      "post": "https://www.nexon.com/maplestory/news/sale/48409/classic-world-cash-shop-update-black-friday-and-nov-25",
+      "rates": "https://g.nexonstatic.com/maplestory/cms/v1/general-posts/48411"
+    },
+    {
+      "id": "halloween-crate-oct26",
+      "type": "crate",
+      "label": "Halloween Mystery Fashion Crate",
+      "start": "2026-10-28",
+      "end": "2026-11-04",
+      "startAt": "2026-10-28T08:00:00Z",
+      "endAt": "2026-11-04T08:00:00Z",
+      "note": "4,900 NX · 11× 49,000 NX · 7-day duration",
+      "post": "https://www.nexon.com/maplestory/news/sale/46602/classic-world-cash-shop-update-oct-28",
+      "rates": "https://g.nexonstatic.com/maplestory/cms/v1/general-posts/46524"
+    },
+    {
+      "id": "aurora-s1",
+      "type": "shop",
+      "label": "Aurora Stamp Shop Season 1",
+      "start": "2026-10-06",
+      "end": "2027-01-13",
+      "endAt": "2027-01-13T08:00:00Z",
+      "rates": "https://g.nexonstatic.com/maplestory/cms/v1/general-posts/45659"
+    },
+    {
+      "id": "covers-10day-nov26",
+      "type": "covers",
+      "label": "10-Day Equip Covers",
+      "start": "2026-10-06",
+      "end": null,
+      "note": "700–1,200 NX · 10-day duration · available until further notice",
+      "post": "https://www.nexon.com/maplestory/news/sale/47857/classic-world-cash-shop-update-nov-18"
+    },
+    {
+      "id": "style-signature",
+      "type": "style-coupon",
+      "label": "Signature Style Coupons",
+      "start": "2026-10-28",
+      "end": null,
+      "note": "Signature Hair 7,500 NX · Signature Face 5,500 NX · 14-day styles · pick your style · ongoing (no end date in Nexon posts; last listed Nov 4)",
+      "post": "https://www.nexon.com/maplestory/news/sale/47031/classic-world-cash-shop-update-nov-4",
+      "signatureHairs": [
+        {
+          "name": "Bowl Cut",
+          "sex": "m",
+          "style": 3019
+        },
+        {
+          "name": "Line Scratch Hair",
+          "sex": "m",
+          "style": 3017
+        },
+        {
+          "name": "Chestnut",
+          "sex": "m",
+          "style": 3024
+        },
+        {
+          "name": "Mohecan Shaggy 'Do",
+          "sex": "m",
+          "style": 3028
+        },
+        {
+          "name": "Medium Cornrows",
+          "sex": "m",
+          "style": 3015
+        },
+        {
+          "name": "Mane",
+          "sex": "m",
+          "style": 3018
+        },
+        {
+          "name": "Bridget",
+          "sex": "f",
+          "style": 3109
+        },
+        {
+          "name": "Jolie",
+          "sex": "f",
+          "style": 3113
+        },
+        {
+          "name": "Holla' Back 'Do",
+          "sex": "f",
+          "style": 3120
+        },
+        {
+          "name": "Veronica",
+          "sex": "f",
+          "style": 3101
+        },
+        {
+          "name": "Rastafari Hair",
+          "sex": "f",
+          "style": 3117
+        },
+        {
+          "name": "Penelope Hair",
+          "sex": "f",
+          "style": 3133
+        }
+      ],
+      "signatureFaces": [
+        {
+          "name": "Smart Aleck",
+          "sex": "m",
+          "id": 20009
+        },
+        {
+          "name": "Cool Guy Gaze",
+          "sex": "m",
+          "id": 20011
+        },
+        {
+          "name": "Insomniac Daze",
+          "sex": "m",
+          "id": 20013
+        },
+        {
+          "name": "Look of Wonder",
+          "sex": "m",
+          "id": 20014
+        },
+        {
+          "name": "Wisdom Glance",
+          "sex": "m",
+          "id": 20010
+        },
+        {
+          "name": "Babyface Pout",
+          "sex": "m",
+          "id": 20006
+        },
+        {
+          "name": "Curious Look",
+          "sex": "f",
+          "id": 21014
+        },
+        {
+          "name": "Hera's Radiance",
+          "sex": "f",
+          "id": 21019
+        },
+        {
+          "name": "Gentle Glow",
+          "sex": "f",
+          "id": 21020
+        },
+        {
+          "name": "Hopeless Gaze",
+          "sex": "f",
+          "id": 21008
+        },
+        {
+          "name": "Wide-eyed Girl",
+          "sex": "f",
+          "id": 21013
+        },
+        {
+          "name": "Babyface Pout",
+          "sex": "f",
+          "id": 21005
+        }
+      ]
+    },
+    {
+      "id": "style-dec23",
+      "type": "style-coupon",
+      "label": "Mystery Style Coupons",
+      "start": "2026-12-23",
+      "startAt": "2026-12-23T08:00:00Z",
+      "end": "2026-12-30",
+      "endAt": "2026-12-30T07:59:00Z",
+      "note": "Mystery Hair 5,500 NX · Mystery Face 3,500 NX · 14-day styles · ends Dec 30",
+      "post": "https://www.nexon.com/maplestory/news/sale/49640/classic-world-cash-shop-update-dec-23",
+      "rates": "https://g.nexonstatic.com/maplestory/cms/v1/general-posts/45537",
+      "hairs": [
+        { "name": "Maestro Hair", "sex": "m", "rate": "16.67%", "style": 3094, "art": { "src": "GMS", "id": 3642 } },
+        { "name": "Alex Hair", "sex": "m", "rate": "16.67%", "style": 3092, "art": { "src": "GMS", "id": 3083 } },
+        { "name": "Hooligan Hair", "sex": "m", "rate": "16.67%", "style": 3099, "art": { "src": "GMS", "id": 3348 } },
+        { "name": "Modern Samurai Hair", "sex": "m", "rate": "16.67%", "style": 3302, "art": { "src": "GMS", "id": 3371 } },
+        { "name": "Spiky Bangs Hair", "sex": "m", "rate": "16.67%", "style": 3308, "art": { "src": "GMS", "id": 3327 } },
+        { "name": "Boy Band Cut", "sex": "m", "rate": "16.67%", "style": 3093 },
+        { "name": "Iris Hair", "sex": "f", "rate": "16.67%", "style": 3400, "art": { "src": "GMS", "id": 3753 } },
+        { "name": "Antennae-For-Girls", "sex": "f", "rate": "16.67%", "style": 3199, "art": { "src": "GMS", "id": 3471 } },
+        { "name": "Hime Hair", "sex": "f", "rate": "16.67%", "style": 3401, "art": { "src": "GMS", "id": 3427 } },
+        { "name": "Long Pigtails Hair", "sex": "f", "rate": "16.67%", "style": 3192, "art": { "src": "GMS", "id": 3436 } },
+        { "name": "Long with Bangs", "sex": "f", "rate": "16.67%", "style": 3403, "art": { "src": "GMS", "id": 3425 } },
+        { "name": "Lilac Hair", "sex": "f", "rate": "16.67%", "style": 3190, "art": { "src": "GMS", "id": 3732 } }
+      ],
+      "faces": [
+        { "name": "Teary-Eyed Face", "sex": "m", "rate": "16.67%", "id": 20041, "art": { "src": "GMS", "id": 20068 } },
+        { "name": "Starling Face", "sex": "m", "rate": "16.67%", "id": 20044, "art": { "src": "GMS", "id": 20054 } },
+        { "name": "Starlight Eyes Face", "sex": "m", "rate": "16.67%", "id": 20047, "art": { "src": "GMS", "id": 20080 } },
+        { "name": "Fearful Glance", "sex": "m", "rate": "16.67%", "id": 20055, "art": { "src": "GMS", "id": 20031 } },
+        { "name": "Hoi Poi Face", "sex": "m", "rate": "16.67%", "id": 20050, "art": { "src": "GMS", "id": 20098 } },
+        { "name": "Glancing Face", "sex": "m", "rate": "16.67%", "id": 20061, "art": { "src": "GMS", "id": 20090 } },
+        { "name": "Teary-Eyed Face", "sex": "f", "rate": "16.67%", "id": 21041, "art": { "src": "GMS", "id": 21064 } },
+        { "name": "Starling Face", "sex": "f", "rate": "16.67%", "id": 21045, "art": { "src": "GMS", "id": 21052 } },
+        { "name": "Sulky Face", "sex": "f", "rate": "16.67%", "id": 21049, "art": { "src": "GMS", "id": 21062 } },
+        { "name": "Blushed Face", "sex": "f", "rate": "16.67%", "id": 21055, "art": { "src": "GMS", "id": 21089 } },
+        { "name": "Kitty Cat", "sex": "f", "rate": "16.67%", "id": 21057, "art": { "src": "GMS", "id": 21029 } },
+        { "name": "Saucy Face", "sex": "f", "rate": "16.67%", "id": 21058, "art": { "src": "GMS", "id": 21084 } }
+      ]
+    }
+  ],
+  "past": [
+    {
       "id": "style-dec9",
       "type": "style-coupon",
       "label": "Mystery Style Coupons",
@@ -354,252 +652,6 @@
         }
       ]
     },
-    {
-      "id": "founder-crate-oct26",
-      "type": "crate",
-      "label": "Founder's Mystery Fashion Crate",
-      "start": "2026-10-06",
-      "end": "2026-10-28",
-      "endAt": "2026-10-28T08:00:00Z",
-      "note": "Mystery Fashion Crate · 3,500 NX",
-      "post": "https://www.nexon.com/maplestory/news/sale/45819/founder-s-access-cash-shop",
-      "rates": "https://g.nexonstatic.com/maplestory/cms/v1/general-posts/45538"
-    },
-    {
-      "id": "mystery-crate-nov26",
-      "type": "crate",
-      "label": "Mystery Fashion Crate",
-      "start": "2026-10-21",
-      "end": "2026-11-04",
-      "endAt": "2026-11-04T08:00:00Z",
-      "note": "3,500 NX · 11× 35,000 NX · 7-day duration",
-      "post": "https://www.nexon.com/maplestory/news/sale/46362/grand-launch-cash-shop-update",
-      "rates": "https://g.nexonstatic.com/maplestory/cms/v1/general-posts/46331"
-    },
-    {
-      "id": "mystery-crate-nov4",
-      "type": "crate",
-      "label": "Mystery Fashion Crate",
-      "start": "2026-11-04",
-      "end": "2026-11-18",
-      "startAt": "2026-11-04T08:00:00Z",
-      "endAt": "2026-11-18T08:00:00Z",
-      "note": "3,500 NX · 11× 35,000 NX · 7-day duration",
-      "post": "https://www.nexon.com/maplestory/news/sale/47031/classic-world-cash-shop-update-nov-4",
-      "rates": "https://g.nexonstatic.com/maplestory/cms/v1/general-posts/46331"
-    },
-    {
-      "id": "mystery-crate-nov18",
-      "type": "crate",
-      "label": "Mystery Fashion Crate",
-      "start": "2026-11-18",
-      "end": "2026-12-02",
-      "endAt": "2026-12-02T07:59:00Z",
-      "note": "3,500 NX · 11× 35,000 NX · 7-day duration · starts at end of maintenance · ends Dec 2, 07:59 UTC",
-      "post": "https://www.nexon.com/maplestory/news/sale/47857/classic-world-cash-shop-update-nov-18",
-      "rates": "https://g.nexonstatic.com/maplestory/cms/v1/general-posts/46331"
-    },
-    {
-      "id": "mystery-crate-dec2",
-      "type": "crate",
-      "label": "Mystery Fashion Crate",
-      "start": "2026-12-02",
-      "startAt": "2026-12-02T08:00:00Z",
-      "end": "2026-12-23",
-      "endAt": "2026-12-23T07:59:00Z",
-      "note": "3,500 NX · 11× 35,000 NX · 7-day duration · Dec 2 08:00 – Dec 23 07:59 UTC (extended Dec 16)",
-      "post": "https://www.nexon.com/maplestory/news/sale/49468/classic-world-cash-shop-update-dec-16",
-      "rates": "https://g.nexonstatic.com/maplestory/cms/v1/general-posts/46331"
-    },
-    {
-      "id": "holiday-crate-dec16",
-      "type": "crate",
-      "label": "Holiday Mystery Fashion Crate",
-      "start": "2026-12-16",
-      "startAt": "2026-12-16T08:00:00Z",
-      "end": "2026-12-30",
-      "endAt": "2026-12-30T07:59:00Z",
-      "note": "4,900 NX · 11× 49,000 NX · 7-day duration · Dec 16 08:00 – Dec 30 07:59 UTC",
-      "post": "https://www.nexon.com/maplestory/news/sale/49468/classic-world-cash-shop-update-dec-16",
-      "rates": "https://g.nexonstatic.com/maplestory/cms/v1/general-posts/49178"
-    },
-    {
-      "id": "black-friday-crate-nov25",
-      "type": "crate",
-      "label": "Black Friday Mystery Fashion Crate",
-      "start": "2026-11-25",
-      "end": "2026-12-02",
-      "startAt": "2026-11-25T08:00:00Z",
-      "endAt": "2026-12-02T07:59:00Z",
-      "note": "4,900 NX · 11× 49,000 NX · 7-day duration · Nov 25 08:00 – Dec 2 07:59 UTC",
-      "post": "https://www.nexon.com/maplestory/news/sale/48409/classic-world-cash-shop-update-black-friday-and-nov-25",
-      "rates": "https://g.nexonstatic.com/maplestory/cms/v1/general-posts/48411"
-    },
-    {
-      "id": "halloween-crate-oct26",
-      "type": "crate",
-      "label": "Halloween Mystery Fashion Crate",
-      "start": "2026-10-28",
-      "end": "2026-11-04",
-      "startAt": "2026-10-28T08:00:00Z",
-      "endAt": "2026-11-04T08:00:00Z",
-      "note": "4,900 NX · 11× 49,000 NX · 7-day duration",
-      "post": "https://www.nexon.com/maplestory/news/sale/46602/classic-world-cash-shop-update-oct-28",
-      "rates": "https://g.nexonstatic.com/maplestory/cms/v1/general-posts/46524"
-    },
-    {
-      "id": "aurora-s1",
-      "type": "shop",
-      "label": "Aurora Stamp Shop Season 1",
-      "start": "2026-10-06",
-      "end": "2027-01-13",
-      "endAt": "2027-01-13T08:00:00Z",
-      "rates": "https://g.nexonstatic.com/maplestory/cms/v1/general-posts/45659"
-    },
-    {
-      "id": "covers-10day-nov26",
-      "type": "covers",
-      "label": "10-Day Equip Covers",
-      "start": "2026-10-06",
-      "end": null,
-      "note": "700–1,200 NX · 10-day duration · available until further notice",
-      "post": "https://www.nexon.com/maplestory/news/sale/47857/classic-world-cash-shop-update-nov-18"
-    },
-    {
-      "id": "style-signature",
-      "type": "style-coupon",
-      "label": "Signature Style Coupons",
-      "start": "2026-10-28",
-      "end": null,
-      "note": "Signature Hair 7,500 NX · Signature Face 5,500 NX · 14-day styles · pick your style · ongoing (no end date in Nexon posts; last listed Nov 4)",
-      "post": "https://www.nexon.com/maplestory/news/sale/47031/classic-world-cash-shop-update-nov-4",
-      "signatureHairs": [
-        {
-          "name": "Bowl Cut",
-          "sex": "m",
-          "style": 3019
-        },
-        {
-          "name": "Line Scratch Hair",
-          "sex": "m",
-          "style": 3017
-        },
-        {
-          "name": "Chestnut",
-          "sex": "m",
-          "style": 3024
-        },
-        {
-          "name": "Mohecan Shaggy 'Do",
-          "sex": "m",
-          "style": 3028
-        },
-        {
-          "name": "Medium Cornrows",
-          "sex": "m",
-          "style": 3015
-        },
-        {
-          "name": "Mane",
-          "sex": "m",
-          "style": 3018
-        },
-        {
-          "name": "Bridget",
-          "sex": "f",
-          "style": 3109
-        },
-        {
-          "name": "Jolie",
-          "sex": "f",
-          "style": 3113
-        },
-        {
-          "name": "Holla' Back 'Do",
-          "sex": "f",
-          "style": 3120
-        },
-        {
-          "name": "Veronica",
-          "sex": "f",
-          "style": 3101
-        },
-        {
-          "name": "Rastafari Hair",
-          "sex": "f",
-          "style": 3117
-        },
-        {
-          "name": "Penelope Hair",
-          "sex": "f",
-          "style": 3133
-        }
-      ],
-      "signatureFaces": [
-        {
-          "name": "Smart Aleck",
-          "sex": "m",
-          "id": 20009
-        },
-        {
-          "name": "Cool Guy Gaze",
-          "sex": "m",
-          "id": 20011
-        },
-        {
-          "name": "Insomniac Daze",
-          "sex": "m",
-          "id": 20013
-        },
-        {
-          "name": "Look of Wonder",
-          "sex": "m",
-          "id": 20014
-        },
-        {
-          "name": "Wisdom Glance",
-          "sex": "m",
-          "id": 20010
-        },
-        {
-          "name": "Babyface Pout",
-          "sex": "m",
-          "id": 20006
-        },
-        {
-          "name": "Curious Look",
-          "sex": "f",
-          "id": 21014
-        },
-        {
-          "name": "Hera's Radiance",
-          "sex": "f",
-          "id": 21019
-        },
-        {
-          "name": "Gentle Glow",
-          "sex": "f",
-          "id": 21020
-        },
-        {
-          "name": "Hopeless Gaze",
-          "sex": "f",
-          "id": 21008
-        },
-        {
-          "name": "Wide-eyed Girl",
-          "sex": "f",
-          "id": 21013
-        },
-        {
-          "name": "Babyface Pout",
-          "sex": "f",
-          "id": 21005
-        }
-      ]
-    }
-  ],
-  "past": [
     {
       "id": "style-nov25",
       "type": "style-coupon",
@@ -1380,7 +1432,7 @@
           "name": "Posh Look",
           "sex": "f",
           "rate": "16.67%",
-          "id": 21057
+          "id": 21027
         },
         {
           "name": "Bulbous-Eyed Face",
